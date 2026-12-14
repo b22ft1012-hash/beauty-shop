@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Heart, Plus, Star } from 'lucide-react'
 import { money } from '../lib/format'
-import { toneFor } from '../lib/theme'
+import { shade, toneFor } from '../lib/theme'
 
 // Бүтээгдэхүүний карт: ангиллын өнгөтэй хавтан дээр дэвсгэргүй (3D) зураг хөвж харагдана.
 // props: product, isFavorite, onToggleFavorite, onAdd
@@ -11,12 +11,12 @@ export default function ProductCard({ product, isFavorite, onToggleFavorite, onA
 
   return (
     <article className="group min-w-0">
-      <div className="@container relative aspect-[4/5] overflow-hidden rounded-[28px] ring-1 ring-white/30 transition duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_30px_50px_-28px_rgba(0,0,0,0.45)]"
+      <div className="@container relative aspect-[4/5] overflow-hidden rounded-[28px] ring-1 ring-black/5 transition duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_30px_50px_-28px_rgba(0,0,0,0.45)]"
         style={{ backgroundColor: tone.panel }}>
         <Link to={`/products/${product.id}`} aria-label={product.name} className="absolute inset-0">
           {product.cutout_url ? (
             <>
-              <span aria-hidden className="absolute inset-x-0 top-[13%] select-none text-center font-display text-[24cqw] leading-none text-white/90">{tone.word}</span>
+              <span aria-hidden className="absolute inset-x-0 top-[13%] select-none text-center font-display text-[24cqw] leading-none" style={{ color: shade(tone.panel, 82) }}>{tone.word}</span>
               <span aria-hidden className="absolute bottom-[6%] left-1/2 h-[5%] w-1/2 -translate-x-1/2 rounded-[50%] bg-black/25 blur-md" />
               <span className="absolute inset-x-[14%] bottom-[8%] top-[20%] transition duration-500 ease-out group-hover:-translate-y-2 group-hover:scale-[1.05]">
                 <img src={product.cutout_url} alt={product.name} loading="lazy" draggable={false}
@@ -39,17 +39,17 @@ export default function ProductCard({ product, isFavorite, onToggleFavorite, onA
           <Plus size={20} strokeWidth={2.5} />
         </button>
       </div>
-      <div className="px-1 pt-4 text-white">
-        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/75">{product.brand_name}</span>
+      <div className="px-1 pt-4 text-ivory">
+        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-ivory/55">{product.brand_name}</span>
         <h3 className="mt-1 truncate text-[15px] font-bold">
           <Link to={`/products/${product.id}`} className="hover:underline hover:decoration-2 hover:underline-offset-4">{product.name}</Link>
         </h3>
         <div className="mt-1.5 flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-baseline gap-2">
             <strong className="font-display text-2xl font-normal">{money(product.price)}</strong>
-            {product.old_price && <s className="truncate text-xs text-white/65">{money(product.old_price)}</s>}
+            {product.old_price && <s className="truncate text-xs text-ivory/50">{money(product.old_price)}</s>}
           </div>
-          <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-white/85">
+          <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-ivory/70">
             <Star size={12} fill="currentColor" />
             {product.avg_rating ? Number(product.avg_rating).toFixed(1) : '—'}
           </span>

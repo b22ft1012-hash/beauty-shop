@@ -14,7 +14,7 @@ const links = [
 export function Logo({ className = '' }) {
   return (
     <span className={`font-display text-[30px] leading-none tracking-[0.04em] ${className}`}>
-      BLOOM<span className="opacity-60">.</span>
+      BLOOM<span className="text-bg">.</span>
     </span>
   )
 }
@@ -47,7 +47,7 @@ export default function Header() {
     navigate('/')
   }
 
-  const navClass = ({ isActive }) => `text-[12px] font-bold uppercase tracking-[0.18em] transition md:text-white ${isActive ? 'text-white md:underline md:decoration-2 md:underline-offset-[10px]' : 'text-white/80 hover:text-white'}`
+  const navClass = ({ isActive }) => `text-[12px] font-bold uppercase tracking-[0.18em] transition ${isActive ? 'text-ivory underline decoration-2 underline-offset-[10px]' : 'text-ivory/60 hover:text-ivory'}`
   const itemClass = 'flex items-center gap-3 rounded-xl px-3 py-2.5 text-ivory/85 transition hover:bg-raised hover:text-ivory'
 
   return (
@@ -55,32 +55,32 @@ export default function Header() {
       <div className="bg-ivory py-2 text-center text-[11px] font-semibold tracking-[0.18em] text-white">
         QPAY-ЭЭР ТӨЛНӨ · {money(FREE_SHIPPING)}-ӨӨС ДЭЭШ ХҮРГЭЛТ ҮНЭГҮЙ
       </div>
-      <header className="sticky top-0 z-40 bg-bg/85 text-white backdrop-blur-xl transition-colors duration-700">
+      <header className="sticky top-0 z-40 border-b border-line bg-white/95 text-ivory backdrop-blur-xl">
         <div className="container-x flex h-[72px] items-center gap-6">
-          <button className="text-white md:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label="Цэс нээх" aria-expanded={menuOpen}>
+          <button className="text-ivory md:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label="Цэс нээх" aria-expanded={menuOpen}>
             {menuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
 
           <Link to="/" onClick={() => setMenuOpen(false)} aria-label="Bloom Beauty нүүр"><Logo /></Link>
 
-          <nav className={`${menuOpen ? 'flex' : 'hidden'} absolute inset-x-0 top-[72px] flex-col gap-6 bg-bg px-6 py-7 shadow-xl md:static md:shadow-none md:ml-10 md:flex md:flex-row md:gap-9 md:border-0 md:bg-transparent md:p-0`}>
+          <nav className={`${menuOpen ? 'flex' : 'hidden'} absolute inset-x-0 top-[72px] flex-col gap-6 border-b border-line bg-white px-6 py-7 shadow-xl md:static md:border-0 md:shadow-none md:ml-10 md:flex md:flex-row md:gap-9 md:border-0 md:bg-transparent md:p-0`}>
             {links.map((l) => <NavLink key={l.to} to={l.to} end={l.end} className={navClass} onClick={() => setMenuOpen(false)}>{l.label}</NavLink>)}
-            <form onSubmit={handleSearch} className="flex h-11 items-center gap-2 rounded-full bg-white px-4 text-muted md:hidden">
+            <form onSubmit={handleSearch} className="flex h-11 items-center gap-2 rounded-full bg-raised px-4 text-muted md:hidden">
               <Search size={16} />
               <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Бүтээгдэхүүн хайх..." className="w-full bg-transparent text-sm text-ivory outline-none" />
             </form>
           </nav>
 
           <div className="ml-auto flex items-center gap-5">
-            <form onSubmit={handleSearch} className="hidden h-10 w-56 items-center gap-2.5 rounded-full bg-white/18 px-4 text-white transition focus-within:bg-white focus-within:text-muted lg:flex">
+            <form onSubmit={handleSearch} className="hidden h-10 w-56 items-center gap-2.5 rounded-full bg-raised px-4 text-muted transition focus-within:ring-2 focus-within:ring-ivory/15 lg:flex">
               <Search size={15} />
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Хайх..." aria-label="Бүтээгдэхүүн хайх" className="w-full bg-transparent text-xs text-white outline-none placeholder:text-white/75 focus:text-ivory focus:placeholder:text-muted" />
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Хайх..." aria-label="Бүтээгдэхүүн хайх" className="w-full bg-transparent text-xs text-ivory outline-none placeholder:text-muted" />
             </form>
 
             {user ? (
               <div className="relative" ref={accountRef}>
                 <button onClick={() => setAccountOpen(!accountOpen)} aria-label="Хэрэглэгчийн цэс" aria-expanded={accountOpen}
-                  className="grid size-9 place-items-center rounded-full bg-white font-display text-lg text-ivory transition hover:scale-105">
+                  className="grid size-9 place-items-center rounded-full bg-ivory font-display text-lg text-white transition hover:scale-105">
                   {(profile?.full_name || user.email).charAt(0).toUpperCase()}
                 </button>
                 {accountOpen && (
@@ -99,12 +99,12 @@ export default function Header() {
                 )}
               </div>
             ) : (
-              <Link to="/login" aria-label="Нэвтрэх" className="text-white transition hover:scale-110"><UserRound size={22} strokeWidth={2} /></Link>
+              <Link to="/login" aria-label="Нэвтрэх" className="text-ivory transition hover:scale-110"><UserRound size={22} strokeWidth={2} /></Link>
             )}
 
-            <button className="relative text-white transition hover:scale-110" onClick={() => setOpen(true)} aria-label={`Сагс, ${count} бараа`}>
+            <button className="relative text-ivory transition hover:scale-110" onClick={() => setOpen(true)} aria-label={`Сагс, ${count} бараа`}>
               <ShoppingBag size={22} strokeWidth={2} />
-              {count > 0 && <span className="absolute -right-2 -top-2 grid size-[18px] place-items-center rounded-full bg-white text-[10px] font-bold text-ivory">{count}</span>}
+              {count > 0 && <span className="absolute -right-2 -top-2 grid size-[18px] place-items-center rounded-full bg-bg text-[10px] font-bold text-ivory">{count}</span>}
             </button>
           </div>
         </div>

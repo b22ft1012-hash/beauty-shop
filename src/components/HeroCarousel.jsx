@@ -17,12 +17,15 @@ function roleOf(index, active, count) {
   return 'hidden'
 }
 
-function roleStyle(role, mobile) {
+// size: 'mobile' (<640) · 'compact' (<1100, хажуугийн бараа бичгээс дээш) · 'wide'
+function roleStyle(role, size) {
+  const mobile = size === 'mobile'
+  const compact = size === 'compact'
   const base = { transform: 'translateX(-50%) scale(1)', filter: 'blur(0px)', opacity: 1 }
   switch (role) {
     case 'center': return { ...base, zIndex: 20, left: '50%', height: mobile ? '34%' : '70%', bottom: mobile ? '30%' : '6%' }
-    case 'left': return { ...base, filter: 'blur(2px)', opacity: 0.85, zIndex: 10, left: mobile ? '18%' : '33%', height: mobile ? '16%' : '27%', bottom: mobile ? '34%' : '15%' }
-    case 'right': return { ...base, filter: 'blur(2px)', opacity: 0.85, zIndex: 10, left: mobile ? '82%' : '67%', height: mobile ? '16%' : '27%', bottom: mobile ? '34%' : '15%' }
+    case 'left': return { ...base, filter: 'blur(2px)', opacity: 0.85, zIndex: 10, left: mobile ? '18%' : compact ? '24%' : '33%', height: mobile ? '16%' : compact ? '22%' : '27%', bottom: mobile ? '34%' : compact ? '42%' : '15%' }
+    case 'right': return { ...base, filter: 'blur(2px)', opacity: 0.85, zIndex: 10, left: mobile ? '82%' : compact ? '76%' : '67%', height: mobile ? '16%' : compact ? '22%' : '27%', bottom: mobile ? '34%' : compact ? '42%' : '15%' }
     case 'back': return { ...base, filter: 'blur(4px)', opacity: 0.9, zIndex: 5, left: '50%', height: mobile ? '13%' : '22%', bottom: mobile ? '36%' : '14%' }
     default: return { ...base, opacity: 0, zIndex: 1, left: '50%', height: '10%', bottom: '20%' }
   }
@@ -33,7 +36,9 @@ function roleStyle(role, mobile) {
 export default function HeroCarousel({ items, onChange }) {
   const [active, setActive] = useState(0)
   const [animating, setAnimating] = useState(false)
-  const [mobile, setMobile] = useState(() => window.innerWidth < 640)
+  const sizeOf = () => (window.innerWidth < 640 ? 'mobile' : window.innerWidth < 1100 ? 'compact' : 'wide')
+  const [size, setSize] = useState(sizeOf)
+  const mobile = size === 'mobile'
   const touchX = useRef(null)
   const count = items.length
 
@@ -41,7 +46,7 @@ export default function HeroCarousel({ items, onChange }) {
   useEffect(() => { items.forEach((p) => { const img = new Image(); img.src = p.cutout_url }) }, [items])
 
   useEffect(() => {
-    const onResize = () => setMobile(window.innerWidth < 640)
+    const onResize = () => setSize(sizeOf())
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
   }, [])
@@ -74,7 +79,7 @@ export default function HeroCarousel({ items, onChange }) {
 
   return (
     <section aria-roledescription="carousel" aria-label="Онцлох бүтээгдэхүүн"
-      className="relative h-[calc(100svh-104px)] min-h-[560px] w-full overflow-hidden text-white"
+      className="relative h-[calc(100svh-104px)] min-h-[560px] w-full overflow-hidden text-ivory"
       onTouchStart={(e) => { touchX.current = e.touches[0].clientX }}
       onTouchEnd={(e) => {
         if (touchX.current == null) return
@@ -86,8 +91,8 @@ export default function HeroCarousel({ items, onChange }) {
       {/* Ард байх том ghost бичиг — ангилал солигдоход crossfade */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-[16%] z-[2] grid select-none place-items-center sm:top-[12%]">
         {words.map((w) => (
-          <span key={w} className="col-start-1 row-start-1 whitespace-nowrap font-display uppercase leading-none tracking-[-0.02em]"
-            style={{ fontSize: 'clamp(90px, 27vw, 400px)', opacity: w === tone.word ? 1 : 0, transition: `opacity ${DURATION}ms ${EASE}` }}>
+          <span key={w} className="ghost-word col-start-1 row-start-1 whitespace-nowrap font-display uppercase leading-none tracking-[-0.02em]"
+            style={{ fontSize: 'clamp(90px, 27vw, 400px)', opacity: w === tone.word ? 1 : 0, transition: `opacity ${DURATION}ms ${EASE}, color ${DURATION}ms ${EASE}` }}>
             {w}
           </span>
         ))}
@@ -100,7 +105,7 @@ export default function HeroCarousel({ items, onChange }) {
           return (
             <Link key={p.id} to={`/products/${p.id}`} tabIndex={role === 'center' ? 0 : -1} aria-hidden={role !== 'center'}
               aria-label={role === 'center' ? `${p.name} — дэлгэрэнгүй` : undefined}
-              className="absolute block" style={{ aspectRatio: '0.8 / 1', transition, willChange: 'transform, filter, opacity', pointerEvents: role === 'center' ? 'auto' : 'none', ...roleStyle(role, mobile) }}>
+              className="absolute block" style={{ aspectRatio: '0.8 / 1', transition, willChange: 'transform, filter, opacity', pointerEvents: role === 'center' ? 'auto' : 'none', ...roleStyle(role, size) }}>
               <span className={`block size-full ${role === 'center' ? 'animate-float' : ''}`}>
                 <img src={p.cutout_url} alt={role === 'center' ? p.name : ''} draggable={false} className="cutout" />
               </span>
@@ -114,14 +119,14 @@ export default function HeroCarousel({ items, onChange }) {
 
       {/* Тоолуур */}
       <p className="absolute right-4 top-6 z-[60] font-display text-lg tracking-wider sm:right-10">
-        {String(active + 1).padStart(2, '0')}<span className="opacity-60"> / {String(count).padStart(2, '0')}</span>
+        {String(active + 1).padStart(2, '0')}<span className="opacity-40"> / {String(count).padStart(2, '0')}</span>
       </p>
 
       {/* Зүүн доод: нэр, тайлбар, сумнууд */}
       <div className="absolute bottom-6 left-4 z-[60] max-w-[330px] sm:bottom-16 sm:left-10 lg:left-20" aria-live="polite">
-        <p className="text-[11px] font-bold uppercase tracking-[0.2em] opacity-85">{current.brand_name}</p>
+        <p className="text-[11px] font-bold uppercase tracking-[0.2em] opacity-60">{current.brand_name}</p>
         <p className="mb-2 mt-1 text-base font-extrabold uppercase tracking-wide sm:mb-3 sm:text-[22px] sm:leading-tight">{current.name}</p>
-        <p className="mb-4 hidden text-sm leading-relaxed opacity-90 sm:mb-5 sm:line-clamp-3">{current.description}</p>
+        <p className="mb-4 hidden text-sm leading-relaxed opacity-75 sm:mb-5 sm:line-clamp-3">{current.description}</p>
         <div className="flex items-center gap-3">
           <button type="button" className="btn-round" onClick={() => navigate('prev')} aria-label="Өмнөх бараа"><ArrowLeft size={26} strokeWidth={2.25} /></button>
           <button type="button" className="btn-round" onClick={() => navigate('next')} aria-label="Дараагийн бараа"><ArrowRight size={26} strokeWidth={2.25} /></button>
@@ -130,7 +135,7 @@ export default function HeroCarousel({ items, onChange }) {
 
       {/* Баруун доод: үнэ ба холбоос */}
       <div className="absolute bottom-6 right-4 z-[60] text-right sm:bottom-16 sm:right-10">
-        <p className="mb-1 text-sm font-bold opacity-90 sm:text-base">{money(current.price)}</p>
+        <p className="mb-1 text-sm font-bold opacity-70 sm:text-base">{money(current.price)}</p>
         <Link to={`/products/${current.id}`}
           className="flex items-center gap-2 font-display uppercase leading-none tracking-[-0.02em] opacity-95 transition hover:opacity-100"
           style={{ fontSize: 'clamp(26px, 4.4vw, 64px)' }}>

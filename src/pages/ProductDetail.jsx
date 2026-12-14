@@ -76,7 +76,7 @@ export default function ProductDetail() {
     load()
   }
 
-  if (loading) return <div className="text-white"><Spinner /></div>
+  if (loading) return <Spinner />
   if (!product) return (
     <div className="container-x max-w-xl py-24"><EmptyState title="Бүтээгдэхүүн олдсонгүй" action={<Link to="/products" className="btn-outline">Дэлгүүр рүү буцах</Link>} /></div>
   )
@@ -87,12 +87,12 @@ export default function ProductDetail() {
 
   return (
     <div className="container-x py-8">
-      <Link to={`/products?category=${product.category_id}`} className="mb-6 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-white/85 transition hover:text-white"><ArrowLeft size={15} strokeWidth={2.5} /> {product.category_name}</Link>
+      <Link to={`/products?category=${product.category_id}`} className="mb-6 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-ivory/60 transition hover:text-ivory"><ArrowLeft size={15} strokeWidth={2.5} /> {product.category_name}</Link>
 
       <div className="grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
         {/* 3D тайз: том ghost бичиг + хөвж буй бараа */}
         <div className="@container relative mx-auto aspect-square w-full max-w-[min(100%,72vh)] overflow-hidden">
-          <span aria-hidden className="pointer-events-none absolute inset-x-0 top-[6%] select-none text-center font-display text-[28cqw] leading-none text-white">{tone.word}</span>
+          <span aria-hidden className="pointer-events-none absolute inset-x-0 top-[6%] select-none text-center font-display text-[28cqw] leading-none ghost-word">{tone.word}</span>
           {product.cutout_url ? (
             <>
               <span aria-hidden className="absolute bottom-[3%] left-1/2 h-[6%] w-[42%] -translate-x-1/2 rounded-[50%] bg-black/25 blur-xl" />
@@ -106,32 +106,32 @@ export default function ProductDetail() {
           {product.tag && <span className="absolute left-3 top-3 rounded-full bg-white px-3.5 py-2 text-[10px] font-bold tracking-[0.15em] text-ivory">{product.tag}</span>}
         </div>
 
-        <div className="flex animate-fade-up flex-col text-white lg:py-6">
-          <span className="eyebrow-white">{product.brand_name}</span>
+        <div className="flex animate-fade-up flex-col lg:py-6">
+          <span className="eyebrow">{product.brand_name}</span>
           <h1 className="display mt-3 text-5xl md:text-7xl">{product.name}</h1>
-          {product.subtitle && <p className="mt-3 text-lg font-semibold text-white/90">{product.subtitle}</p>}
+          {product.subtitle && <p className="mt-3 text-lg font-semibold text-ivory/70">{product.subtitle}</p>}
           <div className="mt-4 flex items-center gap-3 text-sm font-semibold">
             <Stars value={Math.round(product.avg_rating || 0)} size={16} />
-            <span className="text-white/85">{product.avg_rating ? Number(product.avg_rating).toFixed(1) : '—'} · {product.review_count} үнэлгээ</span>
+            <span className="text-ivory/70">{product.avg_rating ? Number(product.avg_rating).toFixed(1) : '—'} · {product.review_count} үнэлгээ</span>
           </div>
-          <div className="mt-6 flex items-baseline gap-4 border-y-2 border-white/25 py-5">
+          <div className="mt-6 flex items-baseline gap-4 border-y border-ivory/15 py-5">
             <strong className="font-display text-6xl font-normal">{money(product.price)}</strong>
-            {product.old_price && <s className="text-lg font-semibold text-white/70">{money(product.old_price)}</s>}
+            {product.old_price && <s className="text-lg font-semibold text-ivory/45">{money(product.old_price)}</s>}
           </div>
-          {product.description && <p className="mt-6 text-[15px] font-medium leading-relaxed text-white/95">{product.description}</p>}
+          {product.description && <p className="mt-6 text-[15px] font-medium leading-relaxed text-ivory/80">{product.description}</p>}
           <dl className="mt-6 grid grid-cols-2 gap-3 text-sm">
-            <div className="rounded-2xl bg-white/15 px-4 py-3"><dt className="text-xs font-semibold uppercase tracking-wide text-white/75">Ангилал</dt><dd className="mt-0.5 font-bold">{product.category_name}</dd></div>
-            <div className="rounded-2xl bg-white/15 px-4 py-3"><dt className="text-xs font-semibold uppercase tracking-wide text-white/75">Нөөц</dt><dd className="mt-0.5 font-bold">{inStock ? `${product.stock} ширхэг` : 'Дууссан'}</dd></div>
+            <div className="rounded-2xl bg-white/45 px-4 py-3"><dt className="text-xs font-semibold uppercase tracking-wide text-ivory/55">Ангилал</dt><dd className="mt-0.5 font-bold">{product.category_name}</dd></div>
+            <div className="rounded-2xl bg-white/45 px-4 py-3"><dt className="text-xs font-semibold uppercase tracking-wide text-ivory/55">Нөөц</dt><dd className="mt-0.5 font-bold">{inStock ? `${product.stock} ширхэг` : 'Дууссан'}</dd></div>
           </dl>
           <div className="mt-8 flex gap-3">
-            <button className="btn-white flex-1 py-4" disabled={!inStock} onClick={() => { cart.add(product); toast.success('Сагсанд нэмэгдлээ') }}>
+            <button className="btn-primary flex-1 py-4" disabled={!inStock} onClick={() => { cart.add(product); toast.success('Сагсанд нэмэгдлээ') }}>
               <ShoppingBag size={18} strokeWidth={2.2} /> {inStock ? 'Сагсанд нэмэх' : 'Дууссан'}
             </button>
-            <button className={`btn-round size-14 sm:size-14 ${isFav ? 'bg-white text-danger hover:bg-white' : ''}`} onClick={() => favorites.toggle(product)} aria-label="Хүслийн жагсаалт" aria-pressed={isFav}>
+            <button className={`btn-round size-14 sm:size-14 ${isFav ? 'border-danger bg-danger text-white hover:bg-danger' : ''}`} onClick={() => favorites.toggle(product)} aria-label="Хүслийн жагсаалт" aria-pressed={isFav}>
               <Heart size={20} strokeWidth={2.2} fill={isFav ? 'currentColor' : 'none'} />
             </button>
           </div>
-          <ul className="mt-8 grid gap-3 text-xs font-semibold text-white/90 sm:grid-cols-3">
+          <ul className="mt-8 grid gap-3 text-xs font-semibold text-ivory/70 sm:grid-cols-3">
             {[[QrCode, 'QPay-ээр төлнө'], [Truck, '24 цагт хүргэлт'], [ShieldCheck, 'Жинхэнэ бүтээгдэхүүн']].map(([Icon, t]) => (
               <li key={t} className="flex items-center gap-2"><Icon size={16} strokeWidth={2.2} /> {t}</li>
             ))}
@@ -156,8 +156,8 @@ export default function ProductDetail() {
           )}
         </div>
         <div>
-          <h2 className="display text-5xl text-white">Сэтгэгдлүүд <span className="opacity-70">({reviews.length})</span></h2>
-          {reviews.length === 0 && <p className="mt-4 text-sm font-medium text-white/90">Одоогоор сэтгэгдэл алга. Анхны сэтгэгдлийг та бичээрэй!</p>}
+          <h2 className="display text-5xl">Сэтгэгдлүүд <span className="opacity-70">({reviews.length})</span></h2>
+          {reviews.length === 0 && <p className="mt-4 text-sm font-medium text-ivory/70">Одоогоор сэтгэгдэл алга. Анхны сэтгэгдлийг та бичээрэй!</p>}
           <ul className="mt-6 flex flex-col gap-3">
             {reviews.map((r) => (
               <li key={r.id} className="card p-5">

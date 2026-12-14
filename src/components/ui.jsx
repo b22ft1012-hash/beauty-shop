@@ -15,9 +15,9 @@ export function Spinner({ text = 'Ачаалж байна...' }) {
 export function CardSkeleton({ count = 8 }) {
   return Array.from({ length: count }, (_, i) => (
     <div key={i} className="animate-pulse">
-      <div className="aspect-[4/5] rounded-[28px] bg-white/25" />
-      <div className="mt-4 h-2.5 w-1/3 rounded bg-white/25" />
-      <div className="mt-3 h-4 w-3/4 rounded bg-white/25" />
+      <div className="aspect-[4/5] rounded-[28px] bg-black/8" />
+      <div className="mt-4 h-2.5 w-1/3 rounded bg-black/8" />
+      <div className="mt-3 h-4 w-3/4 rounded bg-black/8" />
     </div>
   ))
 }
@@ -47,9 +47,9 @@ export function PageHeader({ eyebrow, title, text, children }) {
   return (
     <div className="mb-10 flex flex-wrap items-end justify-between gap-5 animate-fade-up">
       <div>
-        {eyebrow && <p className="eyebrow-white mb-3">{eyebrow}</p>}
-        <h1 className="display text-5xl text-white md:text-7xl">{title}</h1>
-        {text && <p className="mt-3 max-w-xl text-sm font-medium text-white/85">{text}</p>}
+        {eyebrow && <p className="eyebrow mb-3">{eyebrow}</p>}
+        <h1 className="display text-5xl md:text-7xl">{title}</h1>
+        {text && <p className="mt-3 max-w-xl text-sm font-medium text-ivory/70">{text}</p>}
       </div>
       {children}
     </div>
@@ -66,8 +66,8 @@ export function AdminTitle({ title, text, children }) {
   return (
     <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="display text-5xl text-white md:text-6xl">{title}</h1>
-        {text && <p className="mt-1.5 text-sm font-medium text-white/85">{text}</p>}
+        <h1 className="display text-5xl md:text-6xl">{title}</h1>
+        {text && <p className="mt-1.5 text-sm font-medium text-ivory/70">{text}</p>}
       </div>
       {children}
     </div>

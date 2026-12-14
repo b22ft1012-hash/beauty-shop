@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase'
 import { useCart } from '../context/CartContext'
 import { useToast } from '../context/ToastContext'
 import { useFavorites } from '../hooks/useFavorites'
-import { toneFor, usePageTone } from '../lib/theme'
+import { shade, toneFor, usePageTone } from '../lib/theme'
 import ProductCard from '../components/ProductCard'
 import HeroCarousel from '../components/HeroCarousel'
 import { CardSkeleton, ErrorState, Spinner } from '../components/ui'
@@ -61,7 +61,7 @@ export default function Home() {
 
   return (
     <>
-      {loading ? <div className="grid h-[calc(100svh-104px)] place-items-center text-white"><Spinner /></div>
+      {loading ? <div className="grid h-[calc(100svh-104px)] place-items-center"><Spinner /></div>
         : heroItems.length > 0 && <HeroCarousel items={heroItems} onChange={onHeroChange} />}
 
       {/* Брэндийн гүйдэг мөр */}
@@ -83,8 +83,8 @@ export default function Home() {
       <section className="container-x pt-24">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="eyebrow-white">New arrivals</p>
-            <h2 className="display mt-3 text-6xl text-white md:text-8xl">Шинээр ирсэн</h2>
+            <p className="eyebrow">New arrivals</p>
+            <h2 className="display mt-3 text-6xl md:text-8xl">Шинээр ирсэн</h2>
           </div>
           <Link to="/products" className="btn-ghost">Бүгдийг үзэх <ArrowRight size={16} strokeWidth={2.5} /></Link>
         </div>
@@ -98,17 +98,17 @@ export default function Home() {
       {/* Ангиллууд — өнгө бүр өөр */}
       {categories.length > 0 && (
         <section className="container-x pt-28">
-          <p className="eyebrow-white">Discover</p>
-          <h2 className="display mt-3 text-6xl text-white md:text-8xl">Ангиллаар сонгох</h2>
+          <p className="eyebrow">Discover</p>
+          <h2 className="display mt-3 text-6xl md:text-8xl">Ангиллаар сонгох</h2>
           <div className="mt-12 grid grid-cols-2 gap-4 lg:grid-cols-4">
             {categories.map((c, i) => {
               const t = toneFor(c.id)
               const img = categoryCutout[c.id]
               return (
                 <Link key={c.id} to={`/products?category=${c.id}`}
-                  className="@container group relative aspect-[3/4] overflow-hidden rounded-[28px] text-white ring-1 ring-white/30 transition duration-300 hover:-translate-y-1.5"
+                  className="@container group relative aspect-[3/4] overflow-hidden rounded-[28px] text-ivory ring-1 ring-black/5 transition duration-300 hover:-translate-y-1.5"
                   style={{ backgroundColor: t.bg }}>
-                  <span aria-hidden className="absolute inset-x-0 top-[8%] select-none text-center font-display text-[26cqw] leading-none text-white/95">{t.word}</span>
+                  <span aria-hidden className="absolute inset-x-0 top-[8%] select-none text-center font-display text-[26cqw] leading-none" style={{ color: shade(t.bg, 80) }}>{t.word}</span>
                   {img
                     ? <span className="absolute inset-x-[18%] bottom-[16%] top-[26%] transition duration-500 group-hover:scale-[1.06]"><img src={img} alt="" className="cutout" /></span>
                     : <img src={c.image_url} alt="" className="absolute inset-0 size-full object-cover opacity-80 mix-blend-luminosity" />}
@@ -117,7 +117,7 @@ export default function Home() {
                       <span className="text-[11px] font-bold tracking-[0.2em] opacity-80">0{i + 1}</span>
                       <strong className="display mt-1 block text-2xl md:text-3xl">{c.name}</strong>
                     </span>
-                    <span className="grid size-11 shrink-0 place-items-center rounded-full border-2 border-white transition group-hover:bg-white group-hover:text-ivory"><ArrowRight size={18} strokeWidth={2.5} /></span>
+                    <span className="grid size-11 shrink-0 place-items-center rounded-full border-2 border-ivory transition group-hover:bg-ivory group-hover:text-white"><ArrowRight size={18} strokeWidth={2.5} /></span>
                   </span>
                 </Link>
               )
@@ -127,22 +127,22 @@ export default function Home() {
       )}
 
       {/* Амлалт ба давуу талууд */}
-      <section className="container-x pt-28 text-white">
+      <section className="container-x pt-28">
         <h2 className="display max-w-5xl text-[13vw] leading-[0.88] md:text-[120px]">Жинхэнэ. Хурдан. QPay.</h2>
         <div className="mt-14 grid gap-10 md:grid-cols-3">
           {[[QrCode, 'QPay QR төлбөр', 'Бүх банкны апп-аар уншуулаад төлнө. Төлөгдмөгц захиалга автоматаар баталгаажна.'],
             [ShieldCheck, '100% жинхэнэ', 'Албан ёсны нийлүүлэгчээс татсан, баталгаат бүтээгдэхүүн.'],
             [Truck, 'Хурдан хүргэлт', 'Улаанбаатар хотод 24 цагийн дотор. 150,000₮-өөс дээш үнэгүй.']].map(([Icon, title, text]) => (
             <div key={title} className="flex gap-5">
-              <span className="grid size-14 shrink-0 place-items-center rounded-full border-2 border-white"><Icon size={24} strokeWidth={2} /></span>
+              <span className="grid size-14 shrink-0 place-items-center rounded-full bg-ivory text-white"><Icon size={24} strokeWidth={2} /></span>
               <div>
                 <h3 className="text-lg font-extrabold uppercase tracking-wide">{title}</h3>
-                <p className="mt-1.5 text-sm font-medium leading-relaxed text-white/90">{text}</p>
+                <p className="mt-1.5 text-sm font-medium leading-relaxed text-ivory/70">{text}</p>
               </div>
             </div>
           ))}
         </div>
-        <Link to="/about" className="btn-white mt-14">Бидний тухай <ArrowRight size={16} strokeWidth={2.5} /></Link>
+        <Link to="/about" className="btn-primary mt-14">Бидний тухай <ArrowRight size={16} strokeWidth={2.5} /></Link>
       </section>
     </>
   )

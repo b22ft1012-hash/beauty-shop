@@ -9,8 +9,8 @@ const POINTS = [
 
 export default function About() {
   return (
-    <div className="container-x max-w-5xl py-16 text-white">
-      <p className="eyebrow-white animate-fade-up">About Bloom</p>
+    <div className="container-x max-w-5xl py-16">
+      <p className="eyebrow animate-fade-up">About Bloom</p>
       <h1 className="display mt-4 animate-fade-up text-6xl md:text-[110px]">Ил тод, найдвартай гоо сайхны дэлгүүр</h1>
       <div className="mt-14 grid gap-4 md:grid-cols-3">
         {POINTS.map(([title, text], i) => (

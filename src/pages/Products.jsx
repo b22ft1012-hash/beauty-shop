@@ -107,18 +107,18 @@ export default function Products() {
 
   const hasFilters = q || category || minPrice || maxPrice || days
   const pageCount = Math.ceil(total / PAGE_SIZE)
-  const chip = (active) => `rounded-full border-2 px-5 py-2 text-xs font-bold uppercase tracking-wide transition ${active ? 'border-white bg-white text-ivory' : 'border-white/70 text-white hover:border-white hover:bg-white/12'}`
+  const chip = (active) => `rounded-full border-2 px-5 py-2 text-xs font-bold uppercase tracking-wide transition ${active ? 'border-ivory bg-ivory text-white' : 'border-ivory/25 text-ivory hover:border-ivory'}`
   const categoryName = categories.find((c) => String(c.id) === category)?.name
 
   return (
     <div className="container-x py-12">
       {/* Гарчиг: том ghost бичгийн өмнө */}
-      <div className="relative mb-10 animate-fade-up text-white">
-        <span aria-hidden className="pointer-events-none absolute -top-6 left-0 select-none font-display text-[clamp(110px,22vw,300px)] leading-none text-white/15">{category ? tone.word : 'SHOP'}</span>
+      <div className="relative mb-10 animate-fade-up">
+        <span aria-hidden className="pointer-events-none absolute -top-6 left-0 select-none font-display text-[clamp(110px,22vw,300px)] leading-none ghost-word opacity-40">{category ? tone.word : 'SHOP'}</span>
         <div className="relative pt-14 md:pt-24">
-          <p className="eyebrow-white">Shop {category ? tone.word.toLowerCase() : 'all'}</p>
+          <p className="eyebrow">Shop {category ? tone.word.toLowerCase() : 'all'}</p>
           <h1 className="display mt-3 text-6xl md:text-8xl">{categoryName || 'Дэлгүүр'}</h1>
-          <p className="mt-3 max-w-xl text-sm font-medium text-white/90">Нэр, брэнд, ангилал, үнэ, огноогоор хайж шүүнэ үү.</p>
+          <p className="mt-3 max-w-xl text-sm font-medium text-ivory/70">Нэр, брэнд, ангилал, үнэ, огноогоор хайж шүүнэ үү.</p>
         </div>
       </div>
 
@@ -168,7 +168,7 @@ export default function Products() {
         </aside>
 
         <div>
-          <p className="mb-6 text-xs font-bold uppercase tracking-[0.15em] text-white/90" aria-live="polite">{loading ? 'Хайж байна…' : `${total} бүтээгдэхүүн олдлоо`}</p>
+          <p className="mb-6 text-xs font-bold uppercase tracking-[0.15em] text-ivory/60" aria-live="polite">{loading ? 'Хайж байна…' : `${total} бүтээгдэхүүн олдлоо`}</p>
           {error && <ErrorState onRetry={() => setReload((n) => n + 1)} />}
           {!loading && !error && products.length === 0 && (
             <EmptyState icon={Search} title="Илэрц олдсонгүй" text="Өөр түлхүүр үгээр хайх эсвэл шүүлтүүрээ цэвэрлэж үзнэ үү." action={<button className="btn-outline" onClick={clearAll}>Шүүлтүүр цэвэрлэх</button>} />

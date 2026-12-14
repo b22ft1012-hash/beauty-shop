@@ -1,12 +1,12 @@
 import { useEffect } from 'react'
 
 // Ангилал бүр өөрийн өнгөтэй. Хуудасны дэвсгэр (--page) болон өнгөт карт (--panel) эндээс авна.
-// Цагаан том текст уншигдахуйц байхаар pastel-ээс арай гүн өнгө сонгосон.
+// Зөөлөн, бага зэрэг бүдэг (dusty) өнгө — хэт тод биш, том цагаан гарчиг уншигдана.
 export const TONES = {
-  coral: { bg: '#ee6a45', panel: '#f38a68', word: 'SCENT' },
-  green: { bg: '#3fa45b', panel: '#5bb874', word: 'SKIN' },
-  pink: { bg: '#d95a9c', panel: '#e57db2', word: 'MAKEUP' },
-  blue: { bg: '#3b8beb', panel: '#5fa3f2', word: 'HAIR' },
+  coral: { bg: '#e2836a', panel: '#e79a86', word: 'SCENT' },
+  green: { bg: '#74ae86', panel: '#8dbd9b', word: 'SKIN' },
+  pink: { bg: '#cf86ab', panel: '#d99dbc', word: 'MAKEUP' },
+  blue: { bg: '#6f9dd3', panel: '#89b0dc', word: 'HAIR' },
 }
 
 // categories.id → өнгө (шинэ ангилал нэмэгдвэл дарааллаар нь хуваарилна)
@@ -35,6 +35,9 @@ export function usePageTone(tone) {
     return () => apply(DEFAULT_TONE)
   }, [bg, panel])
 }
+
+// Өгөгдсөн өнгөнөөс арай бараан аяс (ghost үгэнд)
+export const shade = (hex, keep = 80) => `color-mix(in srgb, ${hex} ${keep}%, #000)`
 
 // Бараа: дэвсгэргүй зураг байвал түүнийг, үгүй бол энгийн зургийг
 export const productImage = (p) => p?.cutout_url || p?.image_url

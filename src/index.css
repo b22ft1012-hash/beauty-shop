@@ -3,10 +3,11 @@
 /* Bloom Beauty — "Pop 3D" дизайн систем
    Хуудасны дэвсгэр нь идэвхтэй бараа/ангиллын өнгөөр солигдоно (--page, --panel → lib/theme.js).
    Том гарчиг: Anton (латин) + Oswald (кирилл, Ө/Ү), үндсэн текст: Inter.
+   Өнгөт дэвсгэр дээрх бүх бичиг бараан (ivory токен = #151413); цагаан бичиг зөвхөн бараан гадаргуу дээр.
    Сэдэл: motionsites.ai "ToonHub" 3D collectible hero (README-д эх сурвалж бий). */
 :root {
-  --page: #ee6a45;
-  --panel: #f38a68;
+  --page: #e2836a;
+  --panel: #e79a86;
 }
 
 @theme {
@@ -58,13 +59,12 @@ input[type=number]::-webkit-inner-spin-button { opacity: .35; }
 @utility btn-danger { @apply inline-flex items-center justify-center gap-2 rounded-full bg-danger px-6 py-3 text-[13px] font-bold uppercase text-white transition duration-150 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50; }
 /* өнгөт дэвсгэр дээр: цагаан товч, цагаан хүрээтэй дугуй товч */
 @utility btn-white { @apply inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-[13px] font-bold uppercase tracking-wide text-ivory transition duration-150 hover:scale-[1.04] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100; }
-@utility btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-white px-7 py-[12px] text-[13px] font-bold uppercase tracking-wide text-white transition duration-150 hover:scale-[1.04] hover:bg-white/12; }
-@utility btn-round { @apply grid size-12 shrink-0 place-items-center rounded-full border-2 border-white text-white transition duration-150 hover:scale-[1.08] hover:bg-white/12 sm:size-16; }
+@utility btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-ivory px-7 py-[12px] text-[13px] font-bold uppercase tracking-wide text-ivory transition duration-150 hover:bg-ivory hover:text-white; }
+@utility btn-round { @apply grid size-12 shrink-0 place-items-center rounded-full border-2 border-ivory text-ivory transition duration-150 hover:scale-[1.08] hover:bg-ivory hover:text-white sm:size-16; }
 
 @utility input { @apply w-full rounded-2xl border border-line bg-white px-4 py-3 text-sm text-ivory outline-none transition placeholder:text-muted/70 focus:border-ivory focus:ring-4 focus:ring-black/5; }
 @utility label { @apply mb-2 block text-xs font-bold uppercase tracking-wide text-ivory/75; }
 @utility eyebrow { @apply text-[11px] font-bold uppercase tracking-[0.2em] text-ivory/55; }
-@utility eyebrow-white { @apply text-[11px] font-bold uppercase tracking-[0.2em] text-white/85; }
 @utility card { @apply rounded-[28px] bg-surface shadow-[0_24px_60px_-30px_rgba(0,0,0,0.35)]; }
 @utility display { @apply font-display font-normal uppercase leading-[0.92] tracking-[-0.01em]; }
 @utility field-error { @apply mt-1.5 text-xs font-medium text-danger; }
@@ -76,6 +76,10 @@ input[type=number]::-webkit-inner-spin-button { opacity: .35; }
 /* Дэвсгэргүй барааны зураг: доороос нь тулгаж, сүүдэртэй */
 @utility cutout { @apply h-full w-full select-none object-contain object-bottom drop-shadow-[0_28px_28px_rgba(0,0,0,0.28)]; }
 @utility scrollbar-none { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+
+/* Арын том «ghost» үг: дэвсгэрийн өнгөнөөс арай бараан аяс.
+   Цайвар бараа (цагаан, ягаан сав) түүний өмнө тод ялгарна. */
+.ghost-word { color: color-mix(in srgb, var(--page) 80%, #000); transition: color 650ms cubic-bezier(.4, 0, .2, 1); }
 
 /* Хальсны ширхэгтэй (grain) бүрхүүл */
 .grain {
