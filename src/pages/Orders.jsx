@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom'
 import { Package, QrCode } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
-import { formatDate, formatDateTime, money } from '../lib/format'
+import { formatDate, money } from '../lib/format'
 import { EmptyState, ErrorState, PageHeader, Spinner, StatusBadge } from '../components/ui'
+import OrderTracker from '../components/OrderTracker'
 
 // Хэрэглэгчийн захиалгын түүх. RLS нь зөвхөн өөрийн захиалгыг буцаана.
 export default function Orders() {
@@ -43,6 +44,7 @@ export default function Orders() {
               </div>
               <StatusBadge status={o.status} />
             </div>
+            <div className="border-b border-line px-6 py-5"><OrderTracker order={o} /></div>
             <ul className="flex flex-col gap-3 px-6 py-5">
               {o.order_items.map((it, idx) => (
                 <li key={idx} className="flex items-center gap-4 text-sm">
@@ -53,7 +55,7 @@ export default function Orders() {
               ))}
             </ul>
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-raised/40 px-6 py-4 text-sm">
-              <span className="text-xs text-muted">{o.paid_at ? `Төлсөн: ${formatDateTime(o.paid_at)}` : o.address}</span>
+              <span className="text-xs text-muted">Хүргэх хаяг: {o.address}</span>
               <div className="flex items-center gap-4">
                 <strong className="font-display text-3xl">{money(o.total)}</strong>
                 {o.status === 'pending' && <Link to={`/pay/${o.id}`} className="btn-primary px-5 py-2.5"><QrCode size={15} /> QPay-ээр төлөх</Link>}

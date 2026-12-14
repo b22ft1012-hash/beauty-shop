@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { AlertTriangle } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { supabase } from '../../lib/supabase'
-import { ORDER_STATUS, formatDate, money } from '../../lib/format'
+import { ORDER_STATUS, PAID_STATUSES, formatDate, money } from '../../lib/format'
 import { AdminTitle, ErrorState, Spinner, StatusBadge } from '../../components/ui'
 
 // Цагаан карт дээрх график: нэг өнгө (админ хэсгийн цэнхэр), чимээгүй тэнхлэг
@@ -32,7 +32,7 @@ export default function AdminDashboard() {
         supabase.from('products').select('id, stock'),
         supabase.from('profiles').select('id, created_at'),
         supabase.from('orders').select('id, status, total, created_at, paid_at, profiles(full_name)').order('created_at', { ascending: false }),
-        supabase.from('order_items').select('quantity, unit_price, products(name), orders!inner(status)').in('orders.status', ['paid', 'shipped']),
+        supabase.from('order_items').select('quantity, unit_price, products(name), orders!inner(status)').in('orders.status', PAID_STATUSES),
       ])
       if (products.error || orders.error || users.error) return setError(true)
       setData({ products: products.data, users: users.data, orders: orders.data, items: items.data || [] })
@@ -43,7 +43,7 @@ export default function AdminDashboard() {
   // Статистикийг захиалгын өгөгдлөөс тооцоолно
   const stats = useMemo(() => {
     if (!data) return null
-    const paidOrders = data.orders.filter((o) => o.status === 'paid' || o.status === 'shipped')
+    const paidOrders = data.orders.filter((o) => PAID_STATUSES.includes(o.status))
     const revenue = paidOrders.reduce((s, o) => s + o.total, 0)
     const active = data.orders.filter((o) => o.status !== 'cancelled').length
 
@@ -89,7 +89,7 @@ export default function AdminDashboard() {
   const maxStatus = Math.max(1, ...stats.byStatus.map((s) => s.count))
 
   const kpis = [
-    ['Нийт орлого', money(stats.revenue), 'Төлөгдсөн + хүргэгдсэн'],
+    ['Нийт орлого', money(stats.revenue), 'Төлөгдсөн бүх захиалга'],
     ['Захиалга', stats.orders, `Төлбөрийн хувь ${stats.paidRate}%`],
     ['Хэрэглэгч', stats.users, `Сүүлийн 30 хоногт +${stats.newUsers}`],
     ['Дундаж захиалга', money(stats.avg), 'Төлөгдсөн захиалгаар'],

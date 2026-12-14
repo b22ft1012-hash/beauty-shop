@@ -34,7 +34,7 @@ export default function Payment() {
     if (error || data?.error) {
       // Аль хэдийн төлөгдсөн бол шууд амжилттай гэж харуулна
       const { data: order } = await supabase.from('orders').select('status').eq('id', orderId).single()
-      if (order?.status === 'paid' || order?.status === 'shipped') return setPaid(true)
+      if (['paid', 'shipped', 'delivered'].includes(order?.status)) return setPaid(true)
       return setError(data?.error || 'QR код үүсгэхэд алдаа гарлаа')
     }
     // Сервер нэхэмжлэх аль хэдийн төлөгдсөнийг илрүүлсэн бол шууд амжилттай гэж харуулна
