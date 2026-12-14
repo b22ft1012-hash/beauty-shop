@@ -7,7 +7,7 @@ import { ORDER_STATUS, formatDate, money } from '../../lib/format'
 import { AdminTitle, ErrorState, Spinner, StatusBadge } from '../../components/ui'
 
 // Цагаан карт дээрх график: нэг өнгө (админ хэсгийн цэнхэр), чимээгүй тэнхлэг
-const BAR = '#2f6fd0'
+const BAR = '#4d7fbd'
 const AXIS = { stroke: '#e8e3dd', tick: { fill: '#6d675f', fontSize: 11 } }
 const DAYS = 30
 const short = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}сая` : n >= 1e3 ? `${Math.round(n / 1e3)}мян` : n)
@@ -127,7 +127,7 @@ export default function AdminDashboard() {
                 <CartesianGrid vertical={false} stroke="#efebe6" />
                 <XAxis dataKey="day" {...AXIS} tickLine={false} interval={4} />
                 <YAxis {...AXIS} tickLine={false} axisLine={false} tickFormatter={short} width={64} />
-                <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(47,111,208,0.08)' }} />
+                <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(77,127,189,0.08)' }} />
                 <Bar dataKey="value" fill={BAR} radius={[4, 4, 0, 0]} maxBarSize={18} />
               </BarChart>
             </ResponsiveContainer>
@@ -158,7 +158,7 @@ export default function AdminDashboard() {
                 <BarChart data={stats.top} layout="vertical" margin={{ top: 0, right: 10, left: 0, bottom: 0 }} barCategoryGap={10}>
                   <XAxis type="number" hide />
                   <YAxis type="category" dataKey="name" {...AXIS} axisLine={false} tickLine={false} width={150} />
-                  <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(47,111,208,0.06)' }} />
+                  <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(77,127,189,0.06)' }} />
                   <Bar dataKey="value" fill={BAR} radius={[0, 4, 4, 0]} maxBarSize={22} />
                 </BarChart>
               </ResponsiveContainer>

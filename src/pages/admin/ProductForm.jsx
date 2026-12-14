@@ -161,14 +161,14 @@ export default function ProductForm() {
     navigate('/admin/products')
   }
 
-  if (loading) return <div className="text-white"><Spinner /></div>
+  if (loading) return <Spinner />
 
   const err = (name) => errors[name] && <p className="field-error">{errors[name]}</p>
 
   return (
     <div>
-      <Link to="/admin/products" className="mb-5 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-white/85 transition hover:text-white"><ArrowLeft size={15} strokeWidth={2.5} /> Буцах</Link>
-      <h1 className="display text-5xl text-white md:text-6xl">{isEdit ? 'Бүтээгдэхүүн засах' : 'Шинэ бүтээгдэхүүн'}</h1>
+      <Link to="/admin/products" className="mb-5 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-ivory/60 transition hover:text-ivory"><ArrowLeft size={15} strokeWidth={2.5} /> Буцах</Link>
+      <h1 className="display text-5xl md:text-6xl">{isEdit ? 'Бүтээгдэхүүн засах' : 'Шинэ бүтээгдэхүүн'}</h1>
 
       <form onSubmit={handleSubmit} noValidate className="mt-7 grid gap-6 lg:grid-cols-[1fr_300px]">
         <div className="card grid content-start gap-5 self-start p-7 sm:grid-cols-2">

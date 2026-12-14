@@ -19,18 +19,18 @@ export default function AdminLayout() {
     <div className="container-x grid grid-cols-1 gap-8 py-10 lg:grid-cols-[220px_1fr]">
       <aside className="min-w-0">
         <div className="lg:sticky lg:top-28">
-          <p className="eyebrow-white mb-5">Admin</p>
+          <p className="eyebrow mb-5">Admin</p>
           <nav className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] lg:flex-col lg:pb-0">
             {tabs.map(({ to, label, icon: Icon, end }) => (
               <NavLink key={to} to={to} end={end}
-                className={({ isActive }) => `flex shrink-0 items-center gap-3 rounded-full px-4 py-2.5 text-sm font-bold transition ${isActive ? 'bg-white text-ivory' : 'text-white hover:bg-white/15'}`}>
+                className={({ isActive }) => `flex shrink-0 items-center gap-3 rounded-full px-4 py-2.5 text-sm font-bold transition ${isActive ? 'bg-ivory text-white' : 'text-ivory hover:bg-white/40'}`}>
                 <Icon size={16} /> {label}
               </NavLink>
             ))}
           </nav>
         </div>
       </aside>
-      <section className="min-w-0 animate-fade-up"><Suspense fallback={<div className="text-white"><Spinner /></div>}><Outlet /></Suspense></section>
+      <section className="min-w-0 animate-fade-up"><Suspense fallback={<Spinner />}><Outlet /></Suspense></section>
     </div>
   )
 }
