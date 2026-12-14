@@ -6,10 +6,11 @@
 //   1) Захиалгад нэхэмжлэх байгаа бол Botxon-оос төлвийг нь асууна (эцсийн үнэн нь GET /invoices/{id}).
 //      - paid    → захиалгыг 'paid' болгож { paid: true } буцаана
 //      - pending → хадгалсан QR-ыг дахин буцаана (шинэ нэхэмжлэх үүсгэхгүй)
-//   2) Нэхэмжлэх байхгүй, 'failed' эсвэл 24 цагаас хуучин бол л шинээр үүсгэнэ.
+//   2) Нэхэмжлэх байхгүй, 'failed' эсвэл 4 минутаас хуучин бол л шинээр үүсгэнэ.
 import { admin, corsHeaders, createInvoice, getInvoice, getUser, json, markPaid } from "../_shared/qpay.ts";
 
-const MAX_AGE_MS = 24 * 60 * 60 * 1000;
+// QPay-ийн QR богино хугацаанд хүчингүй болдог тул 4 минутаас хуучин нэхэмжлэхийг шинэчилнэ
+const MAX_AGE_MS = 4 * 60 * 1000;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -22,30 +23,29 @@ Deno.serve(async (req) => {
     // Дүнг frontend-ээс биш өгөгдлийн сангаас авна — хэрэглэгч үнийг өөрчилж чадахгүй
     const { data: order } = await admin
       .from("orders")
-      .select("id, user_id, total, status, invoice_id, invoice_qr, invoice_urls, invoice_created_at, profiles(full_name)")
+      .select("id, user_id, total, status, invoice_id, invoice_qr, invoice_urls, invoice_created_at")
       .eq("id", order_id).single();
     if (!order || order.user_id !== user.id) return json({ error: "Захиалга олдсонгүй" }, 404);
-    if (order.status === "paid" || order.status === "shipped") return json({ paid: true });
+    if (["paid", "shipped", "delivered"].includes(order.status)) return json({ paid: true });
     if (order.status !== "pending") return json({ error: "Энэ захиалга цуцлагдсан байна" }, 400);
 
     // 1) Өмнөх нэхэмжлэхийг дахин ашиглах
     const fresh = order.invoice_created_at && Date.now() - new Date(order.invoice_created_at).getTime() < MAX_AGE_MS;
-    if (order.invoice_id && order.invoice_qr && fresh) {
+    if (order.invoice_id) {
       const inv = await getInvoice(order.invoice_id);
+      // Хуучин нэхэмжлэх төлөгдсөн бол шинийг үүсгэхгүй
       if (inv.status === "paid") {
         const ok = await markPaid(order.id, inv.amount, undefined, inv.paidAt);
         if (ok) return json({ paid: true });
       }
-      if (inv.status === "pending") {
+      if (inv.status === "pending" && order.invoice_qr && fresh) {
         return json({ invoice_id: order.invoice_id, qr_image: order.invoice_qr, urls: order.invoice_urls ?? [], amount: order.total, reused: true });
       }
-      // failed → доор шинээр үүсгэнэ
+      // failed эсвэл хугацаа дууссан → доор шинээр үүсгэнэ
     }
 
     // 2) Шинэ нэхэмжлэх
-    // deno-lint-ignore no-explicit-any
-    const name = (order as any).profiles?.full_name || undefined;
-    const inv = await createInvoice(order.id, Math.round(Number(order.total)), name);
+    const inv = await createInvoice(order.id, Math.round(Number(order.total)));
     await admin.from("orders").update({
       invoice_id: inv.id,
       invoice_qr: inv.qrImage ?? null,

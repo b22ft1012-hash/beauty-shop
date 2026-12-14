@@ -35,7 +35,14 @@ export default function Register() {
       options: { data: { full_name: form.fullName.trim() } },
     })
     setLoading(false)
-    if (error) return setErrors({ form: error.message.includes('registered') ? 'Энэ имэйлээр бүртгэл үүссэн байна.' : error.message })
+    if (error) {
+      const msg = error.message.toLowerCase()
+      return setErrors({
+        form: msg.includes('registered') ? 'Энэ имэйлээр бүртгэл үүссэн байна.'
+          : msg.includes('rate limit') ? 'Түр хугацаанд хэт олон бүртгэл хийгдлээ. Хэсэг хугацааны дараа дахин оролдоно уу.'
+          : error.message,
+      })
+    }
     // Имэйл баталгаажуулалт асаалттай бол session байхгүй ирнэ
     if (!data.session) return setSent(true)
     toast.success('Бүртгэл амжилттай үүслээ')

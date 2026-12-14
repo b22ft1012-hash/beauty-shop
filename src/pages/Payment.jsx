@@ -10,7 +10,7 @@ import CheckoutSteps from '../components/CheckoutSteps'
 // 1) create-invoice Edge Function (Botxon → QPay) нэхэмжлэх үүсгэж QR буцаана.
 //    Нэг захиалгад нэг л нэхэмжлэх — хуудас дахин нээгдэхэд хадгалсан QR-ыг буцаана.
 // 2) Төлөгдмөгц QPay → qpay-callback webhook захиалгыг 'paid' болгоно → Realtime-аар энэ дэлгэц шууд шинэчлэгдэнэ
-// 3) Нөөц болгож 8 секунд тутамд check-payment дуудна (webhook алдагдсан үед)
+// 3) Нөөц болгож 15 секунд тутамд check-payment дуудна (webhook алдагдсан үед)
 // orderId → create-invoice хүсэлт (модулийн түвшинд тул StrictMode-ийн дахин mount-д ч хадгалагдана)
 const pendingInvoices = new Map()
 
@@ -60,10 +60,10 @@ export default function Payment() {
     return () => { supabase.removeChannel(channel) }
   }, [orderId])
 
-  // Нөөц шалгалт: QR харагдаж байх үед 8 секунд тутамд
+  // Нөөц шалгалт: QR харагдаж байх үед 15 секунд тутамд
   useEffect(() => {
     if (!invoice || paid) return
-    const t = setInterval(checkPayment, 8000)
+    const t = setInterval(checkPayment, 15000)
     return () => clearInterval(t)
   }, [invoice, paid, checkPayment])
 

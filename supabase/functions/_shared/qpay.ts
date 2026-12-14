@@ -59,14 +59,15 @@ async function gateway(path: string, init: RequestInit = {}) {
 }
 
 // Нэхэмжлэл үүсгэнэ → { id, qrText, qrImage, shortUrl, urls, amount, orderRef }
-export async function createInvoice(orderId: number, amount: number, customerName?: string) {
+export async function createInvoice(orderId: number, amount: number) {
+  // Баримт бичгийн жишээтэй адил хамгийн энгийн хүсэлт: зөвхөн ASCII тайлбар, customerName илгээхгүй
+  // (зарим банкны апп кирилл/тусгай тэмдэгт, төлөгчийн нэртэй нэхэмжлэх дээр гүйлгээгээ цуцалдаг)
   const inv = await gateway("/invoices", {
     method: "POST",
     body: JSON.stringify({
       amount,
-      description: `Bloom Beauty захиалга #${orderId}`,
+      description: `Bloom Beauty order ${orderId}`,
       orderRef: String(orderId),
-      ...(customerName ? { customerName: customerName.slice(0, 100) } : {}),
     }),
   });
   // Баримт бичгийн дагуу: QPay-ийн бэлэн QR зургийг (qrImage) түрүүлж ашиглана,
