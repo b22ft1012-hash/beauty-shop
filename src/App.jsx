@@ -1,4 +1,6 @@
+import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
+import { Spinner } from './components/ui'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
 import Home from './pages/Home'
@@ -11,13 +13,16 @@ import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
 import Checkout from './pages/Checkout'
 import Orders from './pages/Orders'
+import Payment from './pages/Payment'
 import Favorites from './pages/Favorites'
 import NotFound from './pages/NotFound'
-import AdminLayout from './pages/admin/AdminLayout'
-import AdminDashboard from './pages/admin/AdminDashboard'
-import AdminProducts from './pages/admin/AdminProducts'
-import ProductForm from './pages/admin/ProductForm'
-import AdminOrders from './pages/admin/AdminOrders'
+const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'))
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'))
+const AdminProducts = lazy(() => import('./pages/admin/AdminProducts'))
+const ProductForm = lazy(() => import('./pages/admin/ProductForm'))
+const AdminOrders = lazy(() => import('./pages/admin/AdminOrders'))
+const AdminPayments = lazy(() => import('./pages/admin/AdminPayments'))
+const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'))
 
 export default function App() {
   return (
@@ -36,15 +41,19 @@ export default function App() {
         {/* Нэвтэрсэн хэрэглэгч */}
         <Route path="/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
         <Route path="/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
+        <Route path="/pay/:id" element={<ProtectedRoute><Payment /></ProtectedRoute>} />
         <Route path="/favorites" element={<ProtectedRoute><Favorites /></ProtectedRoute>} />
 
         {/* Админ */}
-        <Route path="/admin" element={<ProtectedRoute adminOnly><AdminLayout /></ProtectedRoute>}>
+        {/* Админ хуудсууд (график сан том тул тусад нь ачаална — lazy) */}
+        <Route path="/admin" element={<ProtectedRoute adminOnly><Suspense fallback={<Spinner />}><AdminLayout /></Suspense></ProtectedRoute>}>
           <Route index element={<AdminDashboard />} />
           <Route path="products" element={<AdminProducts />} />
           <Route path="products/new" element={<ProductForm />} />
           <Route path="products/:id/edit" element={<ProductForm />} />
           <Route path="orders" element={<AdminOrders />} />
+          <Route path="payments" element={<AdminPayments />} />
+          <Route path="users" element={<AdminUsers />} />
         </Route>
 
         <Route path="*" element={<NotFound />} />

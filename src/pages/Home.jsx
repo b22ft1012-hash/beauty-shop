@@ -1,38 +1,58 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Leaf, Sparkles, Truck } from 'lucide-react'
+import { ArrowRight, QrCode, ShieldCheck, Truck } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useCart } from '../context/CartContext'
 import { useToast } from '../context/ToastContext'
 import { useFavorites } from '../hooks/useFavorites'
+import { toneFor, usePageTone } from '../lib/theme'
 import ProductCard from '../components/ProductCard'
-import { ErrorState, Spinner } from '../components/ui'
-
-const HERO = 'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=1900&q=88'
-const STORY = 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=1100&q=85'
+import HeroCarousel from '../components/HeroCarousel'
+import { CardSkeleton, ErrorState, Spinner } from '../components/ui'
 
 export default function Home() {
   const [categories, setCategories] = useState([])
-  const [featured, setFeatured] = useState([])
+  const [products, setProducts] = useState([])
+  const [brands, setBrands] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
+  const [heroIndex, setHeroIndex] = useState(0)
   const cart = useCart()
   const toast = useToast()
   const favorites = useFavorites()
 
   useEffect(() => {
     async function load() {
-      const [cats, prods] = await Promise.all([
+      const [cats, prods, brs] = await Promise.all([
         supabase.from('categories').select('*').order('id'),
-        supabase.from('product_list').select('*').eq('is_active', true).order('created_at', { ascending: false }).limit(6),
+        supabase.from('product_list').select('*').eq('is_active', true).or('tag.is.null,tag.neq.TEST').order('created_at', { ascending: false }),
+        supabase.from('brands').select('name').order('name'),
       ])
       if (cats.error || prods.error) setError(true)
       setCategories(cats.data || [])
-      setFeatured(prods.data || [])
+      setProducts(prods.data || [])
+      setBrands((brs.data || []).map((b) => b.name))
       setLoading(false)
     }
     load()
   }, [])
+
+  // Hero: ангилал бүрээс дэвсгэргүй зурагтай нэг бараа (id-ээр эрэмбэлж)
+  const heroItems = useMemo(() => {
+    const byCat = new Map()
+    ;[...products].sort((a, b) => a.id - b.id).forEach((p) => {
+      if (p.cutout_url && !byCat.has(p.category_id)) byCat.set(p.category_id, p)
+    })
+    return [...byCat.values()].sort((a, b) => a.category_id - b.category_id)
+  }, [products])
+
+  // Ангилал бүрийн нүүр зураг: тухайн ангиллын эхний 3D бараа
+  const categoryCutout = useMemo(() => Object.fromEntries(heroItems.map((p) => [p.category_id, p.cutout_url])), [heroItems])
+
+  // Хуудасны өнгө нь hero дээрх идэвхтэй барааны ангиллыг дагана
+  const heroTone = toneFor(heroItems[heroIndex]?.category_id)
+  usePageTone(heroTone)
+  const onHeroChange = useCallback((i) => setHeroIndex(i), [])
 
   function handleAdd(product) {
     cart.add(product)
@@ -41,83 +61,88 @@ export default function Home() {
 
   return (
     <>
-      {/* Hero */}
-      <section className="relative h-[540px] overflow-hidden bg-sand">
-        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `linear-gradient(90deg, rgba(245,237,230,.97) 0%, rgba(245,237,230,.9) 36%, rgba(245,237,230,.1) 74%), url(${HERO})` }} />
-        <div className="relative mx-auto flex h-full max-w-[1220px] items-center px-5 md:px-7">
-          <div className="max-w-xl">
-            <p className="eyebrow mb-5">— THE ART OF SELF-CARE</p>
-            <h1 className="text-5xl font-bold leading-tight tracking-tighter md:text-7xl">Өөрийнхөөрөө<br /><em className="font-accent font-normal not-italic text-blush">гэрэлт.</em></h1>
-            <p className="my-7 max-w-sm text-sm leading-loose text-ink/70">Таны арьс, таны гоо үзэсгэлэн. Өдөр бүр өөртөө зарцуулах жижигхэн аз жаргалыг биднээс олоорой.</p>
-            <Link to="/products" className="btn-primary gap-6 px-6 py-4">Худалдан авалт хийх <ArrowRight size={18} /></Link>
-          </div>
-        </div>
-      </section>
+      {loading ? <div className="grid h-[calc(100svh-104px)] place-items-center text-white"><Spinner /></div>
+        : heroItems.length > 0 && <HeroCarousel items={heroItems} onChange={onHeroChange} />}
 
-      {/* Давуу талууд */}
-      <section className="mx-auto grid max-w-[1220px] gap-4 border-b border-line px-5 py-8 sm:grid-cols-3 md:px-7">
-        {[[Truck, 'Хурдан хүргэлт', 'Улаанбаатар хот даяар'], [Leaf, 'Чанартай бүтээгдэхүүн', 'Нягтлан сонгосон брэндүүд'], [Sparkles, 'Өдөр бүр гэрэлт', 'Таны арьсанд зориулсан']].map(([Icon, title, text]) => (
-          <div key={title} className="flex items-center gap-4 sm:justify-center">
-            <Icon className="text-sage" strokeWidth={1.3} size={28} />
-            <p><strong className="block text-xs">{title}</strong><span className="text-[11px] text-muted">{text}</span></p>
-          </div>
-        ))}
-      </section>
-
-      {loading && <Spinner />}
-      {error && <div className="mx-auto max-w-[1220px] px-5 py-10"><ErrorState /></div>}
-
-      {/* Ангиллууд (өгөгдлийн сангаас) */}
-      {!loading && categories.length > 0 && (
-        <section className="mx-auto max-w-[1220px] px-5 py-20 md:px-7">
-          <div className="text-center">
-            <p className="eyebrow">DISCOVER YOUR BEAUTY</p>
-            <h2 className="mt-3 text-4xl font-bold tracking-tight">Танд зориулсан <em className="font-accent font-normal not-italic text-blush">ангиллууд</em></h2>
-          </div>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {categories.map((c) => (
-              <Link key={c.id} to={`/products?category=${c.id}`} className="group relative h-72 overflow-hidden rounded bg-sand">
-                <img src={c.image_url} alt={c.name} className="size-full object-cover transition duration-500 group-hover:scale-105" />
-                <span className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/60" />
-                <span className="absolute bottom-6 left-6 text-white">
-                  <strong className="block text-2xl tracking-tight">{c.name}</strong>
-                  <span className="mt-2 flex items-center gap-2 text-xs font-bold">Үзэх <ArrowRight size={15} /></span>
-                </span>
-              </Link>
+      {/* Брэндийн гүйдэг мөр */}
+      {brands.length > 0 && (
+        <div className="relative z-10 overflow-hidden bg-ivory py-5 text-white" aria-label="Брэндүүд">
+          <div className="flex w-max animate-marquee items-center gap-10 pr-10">
+            {[...brands, ...brands, ...brands, ...brands].map((b, i) => (
+              <span key={i} className="flex items-center gap-10 whitespace-nowrap font-display text-3xl uppercase md:text-4xl">
+                {b}<span className="text-xl opacity-40">✦</span>
+              </span>
             ))}
           </div>
-        </section>
+        </div>
       )}
 
+      {error && <div className="container-x py-10"><ErrorState /></div>}
+
       {/* Шинэ бүтээгдэхүүн */}
-      {!loading && featured.length > 0 && (
-        <section className="bg-cream py-20">
-          <div className="mx-auto max-w-[1220px] px-5 md:px-7">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="eyebrow">HANDPICKED FOR YOU</p>
-                <h2 className="mt-3 text-4xl font-bold tracking-tight">Шинэ <em className="font-accent font-normal not-italic text-blush">бүтээгдэхүүн</em></h2>
-              </div>
-              <Link to="/products" className="btn-outline">Бүгдийг үзэх <ArrowRight size={16} /></Link>
-            </div>
-            <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-9 lg:grid-cols-3">
-              {featured.map((p) => (
-                <ProductCard key={p.id} product={p} isFavorite={favorites.ids.includes(p.id)} onToggleFavorite={favorites.toggle} onAdd={handleAdd} />
-              ))}
-            </div>
+      <section className="container-x pt-24">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="eyebrow-white">New arrivals</p>
+            <h2 className="display mt-3 text-6xl text-white md:text-8xl">Шинээр ирсэн</h2>
+          </div>
+          <Link to="/products" className="btn-ghost">Бүгдийг үзэх <ArrowRight size={16} strokeWidth={2.5} /></Link>
+        </div>
+        <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
+          {loading ? <CardSkeleton count={4} /> : products.slice(0, 8).map((p) => (
+            <ProductCard key={p.id} product={p} isFavorite={favorites.ids.includes(p.id)} onToggleFavorite={favorites.toggle} onAdd={handleAdd} />
+          ))}
+        </div>
+      </section>
+
+      {/* Ангиллууд — өнгө бүр өөр */}
+      {categories.length > 0 && (
+        <section className="container-x pt-28">
+          <p className="eyebrow-white">Discover</p>
+          <h2 className="display mt-3 text-6xl text-white md:text-8xl">Ангиллаар сонгох</h2>
+          <div className="mt-12 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {categories.map((c, i) => {
+              const t = toneFor(c.id)
+              const img = categoryCutout[c.id]
+              return (
+                <Link key={c.id} to={`/products?category=${c.id}`}
+                  className="@container group relative aspect-[3/4] overflow-hidden rounded-[28px] text-white ring-1 ring-white/30 transition duration-300 hover:-translate-y-1.5"
+                  style={{ backgroundColor: t.bg }}>
+                  <span aria-hidden className="absolute inset-x-0 top-[8%] select-none text-center font-display text-[26cqw] leading-none text-white/95">{t.word}</span>
+                  {img
+                    ? <span className="absolute inset-x-[18%] bottom-[16%] top-[26%] transition duration-500 group-hover:scale-[1.06]"><img src={img} alt="" className="cutout" /></span>
+                    : <img src={c.image_url} alt="" className="absolute inset-0 size-full object-cover opacity-80 mix-blend-luminosity" />}
+                  <span className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-2">
+                    <span>
+                      <span className="text-[11px] font-bold tracking-[0.2em] opacity-80">0{i + 1}</span>
+                      <strong className="display mt-1 block text-2xl md:text-3xl">{c.name}</strong>
+                    </span>
+                    <span className="grid size-11 shrink-0 place-items-center rounded-full border-2 border-white transition group-hover:bg-white group-hover:text-ivory"><ArrowRight size={18} strokeWidth={2.5} /></span>
+                  </span>
+                </Link>
+              )
+            })}
           </div>
         </section>
       )}
 
-      {/* Бидний тухай */}
-      <section className="grid min-h-[440px] bg-sage-light md:grid-cols-2">
-        <div className="min-h-80 bg-cover bg-center" style={{ backgroundImage: `url(${STORY})` }} role="img" aria-label="Арьс арчилгаа" />
-        <div className="flex flex-col items-start justify-center px-8 py-16 md:px-16">
-          <p className="eyebrow">A LITTLE LOVE FOR YOURSELF</p>
-          <h2 className="mt-4 text-4xl font-bold tracking-tight">Гоо сайхан бол<br /><em className="font-accent font-normal not-italic text-blush">өөртөө хайртай байх.</em></h2>
-          <p className="my-6 max-w-md text-sm leading-loose text-ink/70">Монголд жинхэнэ, чанартай гоо сайхны бүтээгдэхүүнийг нэг дороос найдвартай авах боломжтой болгох нь бидний зорилго.</p>
-          <Link to="/about" className="flex items-center gap-3 border-b border-sage pb-1.5 text-xs font-extrabold text-sage">Дэлгэрэнгүй <ArrowRight size={17} /></Link>
+      {/* Амлалт ба давуу талууд */}
+      <section className="container-x pt-28 text-white">
+        <h2 className="display max-w-5xl text-[13vw] leading-[0.88] md:text-[120px]">Жинхэнэ. Хурдан. QPay.</h2>
+        <div className="mt-14 grid gap-10 md:grid-cols-3">
+          {[[QrCode, 'QPay QR төлбөр', 'Бүх банкны апп-аар уншуулаад төлнө. Төлөгдмөгц захиалга автоматаар баталгаажна.'],
+            [ShieldCheck, '100% жинхэнэ', 'Албан ёсны нийлүүлэгчээс татсан, баталгаат бүтээгдэхүүн.'],
+            [Truck, 'Хурдан хүргэлт', 'Улаанбаатар хотод 24 цагийн дотор. 150,000₮-өөс дээш үнэгүй.']].map(([Icon, title, text]) => (
+            <div key={title} className="flex gap-5">
+              <span className="grid size-14 shrink-0 place-items-center rounded-full border-2 border-white"><Icon size={24} strokeWidth={2} /></span>
+              <div>
+                <h3 className="text-lg font-extrabold uppercase tracking-wide">{title}</h3>
+                <p className="mt-1.5 text-sm font-medium leading-relaxed text-white/90">{text}</p>
+              </div>
+            </div>
+          ))}
         </div>
+        <Link to="/about" className="btn-white mt-14">Бидний тухай <ArrowRight size={16} strokeWidth={2.5} /></Link>
       </section>
     </>
   )

@@ -20,7 +20,7 @@ export function CartProvider({ children }) {
     setItems((list) => {
       const found = list.find((p) => p.id === product.id)
       if (found) return list.map((p) => (p.id === product.id ? { ...p, quantity: Math.min(p.quantity + 1, product.stock ?? 99) } : p))
-      return [...list, { id: product.id, name: product.name, price: product.price, image_url: product.image_url, stock: product.stock, quantity: 1 }]
+      return [...list, { id: product.id, name: product.name, price: product.price, image_url: product.image_url, cutout_url: product.cutout_url, category_id: product.category_id, stock: product.stock, quantity: 1 }]
     })
   }
 

@@ -27,11 +27,11 @@ export default function ResetPassword() {
 
   return (
     <AuthCard title="Шинэ нууц үг" subtitle="Шинэ нууц үгээ оруулна уу.">
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <div><label className="label" htmlFor="pw">Шинэ нууц үг</label><input id="pw" type="password" className="input" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" /></div>
         <div><label className="label" htmlFor="pw2">Давтах</label><input id="pw2" type="password" className="input" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" /></div>
-        {error && <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-        <button className="btn-primary w-full" disabled={loading}>{loading ? 'Хадгалж байна...' : 'Хадгалах'}</button>
+        {error && <p className="alert-error">{error}</p>}
+        <button className="btn-primary mt-2 w-full py-4" disabled={loading}>{loading ? 'Хадгалж байна...' : 'Хадгалах'}</button>
       </form>
     </AuthCard>
   )

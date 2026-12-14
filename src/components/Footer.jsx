@@ -1,33 +1,39 @@
 import { Link } from 'react-router-dom'
+import { Logo } from './Header'
 
 export default function Footer() {
+  const col = 'flex flex-col gap-3.5 text-[13px] text-white/65'
+  const head = 'mb-1 text-[11px] font-bold uppercase tracking-[0.2em] text-white'
   return (
-    <footer className="bg-sage-dark text-white">
-      <div className="mx-auto grid max-w-[1220px] grid-cols-2 gap-9 px-5 py-14 md:grid-cols-[2fr_1fr_1fr_1.3fr] md:px-7">
+    <footer className="relative mt-24 overflow-hidden bg-ivory text-white">
+      <div className="container-x grid grid-cols-2 gap-10 pb-10 pt-16 md:grid-cols-[2fr_1fr_1fr_1.2fr]">
         <div className="col-span-2 md:col-span-1">
-          <span className="text-3xl font-extrabold tracking-tighter">bloom<span className="text-blush">.</span></span>
-          <p className="mt-5 text-xs text-white/70">Өөрийнхөөрөө гэрэлт. Өөртөө хайртай бай.</p>
+          <Logo />
+          <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/65">Өөрийнхөөрөө гэрэлт. Жинхэнэ брэнд, QPay төлбөр, 24 цагийн хүргэлт.</p>
         </div>
-        <div className="flex flex-col gap-3.5 text-xs text-white/70">
-          <strong className="mb-1 text-white">Дэлгүүр</strong>
-          <Link to="/products">Бүтээгдэхүүн</Link>
-          <Link to="/favorites">Хүслийн жагсаалт</Link>
-          <Link to="/orders">Миний захиалга</Link>
+        <div className={col}>
+          <strong className={head}>Дэлгүүр</strong>
+          <Link to="/products" className="hover:text-white">Бүх бүтээгдэхүүн</Link>
+          <Link to="/favorites" className="hover:text-white">Хүслийн жагсаалт</Link>
+          <Link to="/orders" className="hover:text-white">Миний захиалга</Link>
         </div>
-        <div className="flex flex-col gap-3.5 text-xs text-white/70">
-          <strong className="mb-1 text-white">Мэдээлэл</strong>
-          <Link to="/about">Бидний тухай</Link>
-          <span>Хүргэлтийн нөхцөл</span>
+        <div className={col}>
+          <strong className={head}>Мэдээлэл</strong>
+          <Link to="/about" className="hover:text-white">Бидний тухай</Link>
+          <span>Хүргэлт · 24 цагт</span>
+          <span>Төлбөр · QPay</span>
         </div>
-        <div className="flex flex-col gap-3.5 text-xs text-white/70">
-          <strong className="mb-1 text-white">Холбоо барих</strong>
+        <div className={col}>
+          <strong className={head}>Холбоо барих</strong>
           <span>Улаанбаатар, Монгол</span>
           <span>Даваа–Ням · 10:00–20:00</span>
         </div>
       </div>
-      <div className="mx-auto flex max-w-[1220px] flex-col justify-between gap-2 border-t border-white/15 px-5 py-5 text-[11px] text-white/60 md:flex-row md:px-7">
+      {/* Том "ghost" бичиг */}
+      <p aria-hidden className="pointer-events-none select-none text-center font-display text-[clamp(90px,24vw,360px)] leading-[0.8] text-white/[0.06]">BLOOM.</p>
+      <div className="container-x relative flex flex-col justify-between gap-2 border-t border-white/10 py-6 text-[11px] text-white/50 md:flex-row">
         <span>© 2026 Bloom Beauty · SWE334 бие даалтын төсөл</span>
-        <span>Зургууд: Unsplash</span>
+        <span>Зургууд: Unsplash · Брэндийн нэрс нь тус брэндүүдийн өмч</span>
       </div>
     </footer>
   )

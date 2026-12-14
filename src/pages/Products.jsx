@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { SlidersHorizontal, X } from 'lucide-react'
+import { Search, SlidersHorizontal, X } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useCart } from '../context/CartContext'
 import { useToast } from '../context/ToastContext'
 import { useFavorites } from '../hooks/useFavorites'
 import ProductCard from '../components/ProductCard'
 import Pagination from '../components/Pagination'
-import { EmptyState, ErrorState, PageHeader, Spinner } from '../components/ui'
+import { CardSkeleton, EmptyState, ErrorState } from '../components/ui'
+import { DEFAULT_TONE, toneFor, usePageTone } from '../lib/theme'
 
-const PAGE_SIZE = 8
+const PAGE_SIZE = 9
 const SORTS = {
   newest: { label: 'Шинэ нь эхэндээ', column: 'created_at', ascending: false },
   price_asc: { label: 'Үнэ өсөхөөр', column: 'price', ascending: true },
@@ -36,6 +37,14 @@ export default function Products() {
   const [reload, setReload] = useState(0)
   const [search, setSearch] = useState(q)
   const [showFilters, setShowFilters] = useState(false)
+
+  // URL-ийн q өөрчлөгдвөл (толгойн хайлтаас ирэх гэх мэт) хайлтын талбарыг шинэчилнэ
+  const [lastQ, setLastQ] = useState(q)
+  if (q !== lastQ) { setLastQ(q); setSearch(q) }
+
+  // Хуудасны өнгө: сонгосон ангиллын өнгө
+  const tone = category ? toneFor(Number(category)) : DEFAULT_TONE
+  usePageTone(tone)
 
   const cart = useCart()
   const toast = useToast()
@@ -98,65 +107,82 @@ export default function Products() {
 
   const hasFilters = q || category || minPrice || maxPrice || days
   const pageCount = Math.ceil(total / PAGE_SIZE)
+  const chip = (active) => `rounded-full border-2 px-5 py-2 text-xs font-bold uppercase tracking-wide transition ${active ? 'border-white bg-white text-ivory' : 'border-white/70 text-white hover:border-white hover:bg-white/12'}`
+  const categoryName = categories.find((c) => String(c.id) === category)?.name
 
   return (
-    <div className="mx-auto max-w-[1220px] px-5 py-12 md:px-7">
-      <PageHeader eyebrow="SHOP ALL" title="Бүтээгдэхүүн">
-        <div className="flex items-center gap-2 text-xs text-muted">
-          Эрэмбэлэх:
-          <select className="input w-auto py-2" value={sort} onChange={(e) => update('sort', e.target.value)} aria-label="Эрэмбэлэх">
+    <div className="container-x py-12">
+      {/* Гарчиг: том ghost бичгийн өмнө */}
+      <div className="relative mb-10 animate-fade-up text-white">
+        <span aria-hidden className="pointer-events-none absolute -top-6 left-0 select-none font-display text-[clamp(110px,22vw,300px)] leading-none text-white/15">{category ? tone.word : 'SHOP'}</span>
+        <div className="relative pt-14 md:pt-24">
+          <p className="eyebrow-white">Shop {category ? tone.word.toLowerCase() : 'all'}</p>
+          <h1 className="display mt-3 text-6xl md:text-8xl">{categoryName || 'Дэлгүүр'}</h1>
+          <p className="mt-3 max-w-xl text-sm font-medium text-white/90">Нэр, брэнд, ангилал, үнэ, огноогоор хайж шүүнэ үү.</p>
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-4 md:flex-row md:items-center">
+        <form onSubmit={submitSearch} className="flex flex-1 items-center gap-2 rounded-full bg-white p-1.5 pl-5 shadow-[0_20px_40px_-25px_rgba(0,0,0,0.4)]">
+          <Search size={17} className="text-muted" />
+          <input className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted" placeholder="Нэр, брэндээр хайх..." value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Хайх" />
+          <button className="btn-primary px-5 py-2.5">Хайх</button>
+        </form>
+        <div className="flex items-center gap-2">
+          <button type="button" className="btn-ghost px-4 py-2.5 lg:hidden" onClick={() => setShowFilters(!showFilters)} aria-expanded={showFilters}><SlidersHorizontal size={16} /> Шүүлтүүр</button>
+          <select className="input w-auto rounded-full border-0 py-3 font-semibold" value={sort} onChange={(e) => update('sort', e.target.value)} aria-label="Эрэмбэлэх">
             {Object.entries(SORTS).map(([key, s]) => <option key={key} value={key}>{s.label}</option>)}
           </select>
         </div>
-      </PageHeader>
+      </div>
 
-      <form onSubmit={submitSearch} className="flex gap-2">
-        <input className="input" placeholder="Нэр, брэндээр хайх..." value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Хайх" />
-        <button className="btn-primary">Хайх</button>
-        <button type="button" className="btn-outline md:hidden" onClick={() => setShowFilters(!showFilters)} aria-label="Шүүлтүүр"><SlidersHorizontal size={17} /></button>
-      </form>
-
-      <div className="mt-5 flex flex-wrap gap-2">
-        <button onClick={() => update('category', '')} className={`rounded border px-4 py-2 text-xs font-bold ${!category ? 'border-sage bg-sage text-white' : 'border-line bg-white text-ink/70'}`}>Бүгд</button>
+      <div className="mt-6 flex flex-wrap gap-2">
+        <button onClick={() => update('category', '')} className={chip(!category)}>Бүгд</button>
         {categories.map((c) => (
-          <button key={c.id} onClick={() => update('category', String(c.id))}
-            className={`rounded border px-4 py-2 text-xs font-bold ${category === String(c.id) ? 'border-sage bg-sage text-white' : 'border-line bg-white text-ink/70'}`}>
-            {c.name}
-          </button>
+          <button key={c.id} onClick={() => update('category', String(c.id))} className={chip(category === String(c.id))}>{c.name}</button>
         ))}
       </div>
 
-      <div className={`${showFilters ? 'grid' : 'hidden'} mt-4 gap-3 rounded-lg bg-cream p-4 md:grid md:grid-cols-[1fr_1fr_1fr_auto] md:items-end`}>
-        <div><label className="label" htmlFor="min">Доод үнэ (₮)</label><input id="min" type="number" min="0" className="input bg-white" value={minPrice} onChange={(e) => update('min', e.target.value)} placeholder="0" /></div>
-        <div><label className="label" htmlFor="max">Дээд үнэ (₮)</label><input id="max" type="number" min="0" className="input bg-white" value={maxPrice} onChange={(e) => update('max', e.target.value)} placeholder="300000" /></div>
-        <div>
-          <label className="label" htmlFor="days">Нэмэгдсэн огноо</label>
-          <select id="days" className="input bg-white" value={days} onChange={(e) => update('days', e.target.value)}>
-            <option value="">Бүх хугацаа</option>
-            <option value="7">Сүүлийн 7 хоног</option>
-            <option value="30">Сүүлийн 30 хоног</option>
-          </select>
-        </div>
-        {hasFilters && <button className="btn-outline" onClick={clearAll}><X size={15} /> Цэвэрлэх</button>}
-      </div>
-
-      <p className="mt-6 text-xs text-muted">{loading ? ' ' : `${total} бүтээгдэхүүн олдлоо`}</p>
-
-      {loading && <Spinner />}
-      {!loading && error && <ErrorState onRetry={() => setReload((n) => n + 1)} />}
-      {!loading && !error && products.length === 0 && (
-        <EmptyState title="Илэрц олдсонгүй" text="Өөр түлхүүр үгээр хайх эсвэл шүүлтүүрээ цэвэрлэж үзнэ үү." action={<button className="btn-outline" onClick={clearAll}>Шүүлтүүр цэвэрлэх</button>} />
-      )}
-      {!loading && !error && products.length > 0 && (
-        <>
-          <div className="mt-4 grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4">
-            {products.map((p) => (
-              <ProductCard key={p.id} product={p} isFavorite={favorites.ids.includes(p.id)} onToggleFavorite={favorites.toggle} onAdd={handleAdd} />
-            ))}
+      <div className="mt-10 grid gap-10 lg:grid-cols-[240px_1fr]">
+        {/* Шүүлтүүрийн самбар */}
+        <aside className={`${showFilters ? 'block' : 'hidden'} lg:block`}>
+          <div className="card sticky top-28 flex flex-col gap-6 p-6 text-ivory">
+            <p className="eyebrow">Шүүлтүүр</p>
+            <div>
+              <span className="label">Үнийн хязгаар (₮)</span>
+              <div className="grid grid-cols-2 gap-2">
+                <input type="number" min="0" className="input" value={minPrice} onChange={(e) => update('min', e.target.value)} placeholder="Доод" aria-label="Доод үнэ" />
+                <input type="number" min="0" className="input" value={maxPrice} onChange={(e) => update('max', e.target.value)} placeholder="Дээд" aria-label="Дээд үнэ" />
+              </div>
+            </div>
+            <div>
+              <label className="label" htmlFor="days">Нэмэгдсэн огноо</label>
+              <select id="days" className="input" value={days} onChange={(e) => update('days', e.target.value)}>
+                <option value="">Бүх хугацаа</option>
+                <option value="7">Сүүлийн 7 хоног</option>
+                <option value="30">Сүүлийн 30 хоног</option>
+              </select>
+            </div>
+            {hasFilters && <button className="btn-outline w-full" onClick={clearAll}><X size={15} /> Цэвэрлэх</button>}
           </div>
-          <Pagination page={page} pageCount={pageCount} onChange={(p) => { update('page', String(p)); window.scrollTo({ top: 0, behavior: 'smooth' }) }} />
-        </>
-      )}
+        </aside>
+
+        <div>
+          <p className="mb-6 text-xs font-bold uppercase tracking-[0.15em] text-white/90" aria-live="polite">{loading ? 'Хайж байна…' : `${total} бүтээгдэхүүн олдлоо`}</p>
+          {error && <ErrorState onRetry={() => setReload((n) => n + 1)} />}
+          {!loading && !error && products.length === 0 && (
+            <EmptyState icon={Search} title="Илэрц олдсонгүй" text="Өөр түлхүүр үгээр хайх эсвэл шүүлтүүрээ цэвэрлэж үзнэ үү." action={<button className="btn-outline" onClick={clearAll}>Шүүлтүүр цэвэрлэх</button>} />
+          )}
+          {(loading || products.length > 0) && !error && (
+            <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3">
+              {loading ? <CardSkeleton count={6} /> : products.map((p) => (
+                <ProductCard key={p.id} product={p} isFavorite={favorites.ids.includes(p.id)} onToggleFavorite={favorites.toggle} onAdd={handleAdd} />
+              ))}
+            </div>
+          )}
+          {!loading && <Pagination page={page} pageCount={pageCount} onChange={(p) => { update('page', String(p)); window.scrollTo({ top: 0, behavior: 'smooth' }) }} />}
+        </div>
+      </div>
     </div>
   )
 }

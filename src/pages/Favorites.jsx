@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Heart } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useCart } from '../context/CartContext'
 import { useToast } from '../context/ToastContext'
 import { useFavorites } from '../hooks/useFavorites'
 import ProductCard from '../components/ProductCard'
-import { EmptyState, PageHeader, Spinner } from '../components/ui'
+import { CardSkeleton, EmptyState, PageHeader } from '../components/ui'
 
 export default function Favorites() {
   const favorites = useFavorites()
@@ -21,14 +22,13 @@ export default function Favorites() {
   }, [favorites.ids])
 
   return (
-    <div className="mx-auto max-w-[1220px] px-5 py-12 md:px-7">
-      <PageHeader eyebrow="WISHLIST" title="Хүслийн жагсаалт" />
-      {loading && <Spinner />}
+    <div className="container-x py-14">
+      <PageHeader eyebrow="Wishlist" title="Хүслийн жагсаалт" />
       {!loading && products.length === 0 && (
-        <EmptyState title="Хүслийн жагсаалт хоосон" text="Таалагдсан бүтээгдэхүүнийхээ ♡ дээр дарж хадгалаарай." action={<Link to="/products" className="btn-primary">Бүтээгдэхүүн үзэх</Link>} />
+        <EmptyState icon={Heart} title="Хүслийн жагсаалт хоосон" text="Таалагдсан бүтээгдэхүүнийхээ ♡ дээр дарж хадгалаарай." action={<Link to="/products" className="btn-primary">Дэлгүүр үзэх</Link>} />
       )}
-      <div className="grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4">
-        {products.map((p) => (
+      <div className="grid grid-cols-2 gap-x-5 gap-y-12 lg:grid-cols-4">
+        {loading ? <CardSkeleton count={4} /> : products.map((p) => (
           <ProductCard key={p.id} product={p} isFavorite onToggleFavorite={favorites.toggle} onAdd={(prod) => { cart.add(prod); toast.success('Сагсанд нэмэгдлээ') }} />
         ))}
       </div>

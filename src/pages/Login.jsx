@@ -29,15 +29,15 @@ export default function Login() {
 
   return (
     <AuthCard title="Нэвтрэх" subtitle="Bloom Beauty-д тавтай морил"
-      footer={<>Бүртгэлгүй юу? <Link to="/register" className="font-bold text-sage">Бүртгүүлэх</Link></>}>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      footer={<>Бүртгэлгүй юу? <Link to="/register" className="font-semibold text-gold">Бүртгүүлэх</Link></>}>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <div><label className="label" htmlFor="email">Имэйл</label><input id="email" name="email" type="email" required className="input" value={form.email} onChange={handleChange} autoComplete="email" /></div>
         <div>
-          <div className="flex justify-between"><label className="label" htmlFor="password">Нууц үг</label><Link to="/forgot-password" className="text-xs font-bold text-sage">Нууц үгээ мартсан?</Link></div>
+          <div className="flex justify-between"><label className="label" htmlFor="password">Нууц үг</label><Link to="/forgot-password" className="text-xs font-semibold text-gold">Нууц үгээ мартсан?</Link></div>
           <input id="password" name="password" type="password" required className="input" value={form.password} onChange={handleChange} autoComplete="current-password" />
         </div>
-        {error && <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-        <button className="btn-primary w-full" disabled={loading}>{loading ? 'Нэвтэрч байна...' : 'Нэвтрэх'}</button>
+        {error && <p className="alert-error">{error}</p>}
+        <button className="btn-primary mt-2 w-full py-4" disabled={loading}>{loading ? 'Нэвтэрч байна...' : 'Нэвтрэх'}</button>
       </form>
     </AuthCard>
   )

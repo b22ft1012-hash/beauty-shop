@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { Lock, QrCode } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
 import { useToast } from '../context/ToastContext'
 import { FREE_SHIPPING, money } from '../lib/format'
 import { EmptyState, PageHeader } from '../components/ui'
+import { toneFor } from '../lib/theme'
+import CheckoutSteps from '../components/CheckoutSteps'
 
 export default function Checkout() {
   const { profile } = useAuth()
@@ -40,49 +43,55 @@ export default function Checkout() {
     setSaving(false)
     if (error) return toast.error(error.message)
     clear()
-    toast.success(`Захиалга #${orderId} амжилттай үүслээ`)
-    navigate('/orders')
+    toast.success(`Захиалга #${orderId} үүслээ — QPay-ээр төлнө үү`)
+    navigate(`/pay/${orderId}`)
   }
 
   if (items.length === 0) return (
-    <div className="mx-auto max-w-xl px-5 py-20">
-      <EmptyState title="Сагс хоосон байна" text="Захиалга хийхийн тулд бүтээгдэхүүн сонгоно уу." action={<Link to="/products" className="btn-primary">Бүтээгдэхүүн үзэх</Link>} />
+    <div className="container-x max-w-xl py-24">
+      <EmptyState title="Сагс хоосон байна" text="Захиалга хийхийн тулд бүтээгдэхүүн сонгоно уу." action={<Link to="/products" className="btn-primary">Дэлгүүр үзэх</Link>} />
     </div>
   )
 
   return (
-    <div className="mx-auto max-w-[1000px] px-5 py-12 md:px-7">
-      <PageHeader eyebrow="CHECKOUT" title="Захиалга баталгаажуулах" />
-      <div className="grid gap-8 md:grid-cols-[1.3fr_1fr]">
-        <form onSubmit={placeOrder} className="card flex flex-col gap-4 p-6" noValidate>
-          <h2 className="text-lg font-bold">Хүргэлтийн мэдээлэл</h2>
+    <div className="container-x max-w-[1080px] py-14">
+      <CheckoutSteps step={1} />
+      <PageHeader eyebrow="Checkout" title="Захиалга баталгаажуулах" />
+      <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
+        <form onSubmit={placeOrder} className="card flex flex-col gap-5 p-7" noValidate>
+          <h2 className="display text-3xl">Хүргэлтийн мэдээлэл</h2>
           <div>
             <label className="label" htmlFor="phone">Утасны дугаар</label>
-            <input id="phone" inputMode="numeric" maxLength={8} className="input" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))} placeholder="99112233" />
-            {errors.phone && <p className="mt-1 text-xs text-red-700">{errors.phone}</p>}
+            <input id="phone" inputMode="numeric" maxLength={8} className="input" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))} placeholder="99112233" aria-invalid={Boolean(errors.phone)} />
+            {errors.phone && <p className="field-error">{errors.phone}</p>}
           </div>
           <div>
             <label className="label" htmlFor="address">Хүргэлтийн хаяг</label>
-            <textarea id="address" className="input min-h-24" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Дүүрэг, хороо, байр, орц, тоот" />
-            {errors.address && <p className="mt-1 text-xs text-red-700">{errors.address}</p>}
+            <textarea id="address" className="input min-h-28" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Дүүрэг, хороо, байр, орц, тоот" aria-invalid={Boolean(errors.address)} />
+            {errors.address && <p className="field-error">{errors.address}</p>}
           </div>
-          <p className="rounded bg-amber-50 px-3 py-2 text-xs text-amber-800">Захиалга «Хүлээгдэж буй» төлөвтэй үүснэ. QPay төлбөрийн холболтыг Хамгаалалт-2-т нэмнэ.</p>
-          <button className="btn-primary w-full py-4" disabled={saving}>{saving ? 'Захиалж байна...' : `Захиалах · ${money(total)}`}</button>
+          <div className="flex items-start gap-3 rounded-2xl bg-raised px-4 py-3.5 text-xs leading-relaxed text-ivory/80">
+            <QrCode size={18} className="mt-0.5 shrink-0" />
+            Дараагийн алхамд QPay нэхэмжлэх үүснэ. Банкны апп-аар QR уншуулж төлөхөд захиалга автоматаар «Төлөгдсөн» болно.
+          </div>
+          <button className="btn-primary w-full py-4" disabled={saving}>
+            <Lock size={15} /> {saving ? 'Захиалж байна...' : `Захиалах · ${money(total)}`}
+          </button>
         </form>
 
-        <aside className="card h-fit p-6">
-          <h2 className="text-lg font-bold">Таны сагс</h2>
-          <ul className="mt-4 flex flex-col gap-3">
+        <aside className="card h-fit p-7">
+          <h2 className="display text-3xl">Таны сагс</h2>
+          <ul className="mt-5 flex flex-col gap-4">
             {items.map((i) => (
-              <li key={i.id} className="flex items-center gap-3 text-sm">
-                <img src={i.image_url} alt="" className="size-14 rounded object-cover" />
-                <span className="flex-1">{i.name} <span className="text-muted">× {i.quantity}</span></span>
-                <strong>{money(i.price * i.quantity)}</strong>
+              <li key={i.id} className="flex items-center gap-4 text-sm">
+                <span className="relative size-14 shrink-0 overflow-hidden rounded-2xl" style={{ backgroundColor: toneFor(i.category_id).panel }}>{i.cutout_url ? <img src={i.cutout_url} alt="" className="cutout absolute inset-1.5 !size-[calc(100%-12px)] drop-shadow" /> : <img src={i.image_url} alt="" className="size-full object-cover" />}</span>
+                <span className="min-w-0 flex-1"><span className="block truncate">{i.name}</span><span className="text-xs text-muted">× {i.quantity}</span></span>
+                <strong className="font-semibold">{money(i.price * i.quantity)}</strong>
               </li>
             ))}
           </ul>
-          <div className="mt-5 flex justify-between border-t border-line pt-4 text-sm"><span>Хүргэлт</span><span>{total >= FREE_SHIPPING ? 'Үнэгүй' : 'Тооцоогоор'}</span></div>
-          <div className="mt-2 flex justify-between text-lg font-bold"><span>Нийт</span><span>{money(total)}</span></div>
+          <div className="mt-6 flex justify-between border-t border-line pt-4 text-sm text-muted"><span>Хүргэлт</span><span className={total >= FREE_SHIPPING ? 'font-bold text-success' : ''}>{total >= FREE_SHIPPING ? 'Үнэгүй' : 'Тооцоогоор'}</span></div>
+          <div className="mt-3 flex items-baseline justify-between"><span className="text-sm text-muted">Нийт</span><span className="font-display text-4xl">{money(total)}</span></div>
         </aside>
       </div>
     </div>

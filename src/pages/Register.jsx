@@ -44,27 +44,27 @@ export default function Register() {
 
   if (sent) return (
     <AuthCard title="Имэйлээ шалгана уу" subtitle={`${form.email} хаяг руу баталгаажуулах холбоос илгээлээ.`}
-      footer={<Link to="/login" className="font-bold text-sage">Нэвтрэх хуудас руу</Link>} />
+      footer={<Link to="/login" className="font-semibold text-gold">Нэвтрэх хуудас руу</Link>} />
   )
 
   const field = (name, label, type = 'text', autoComplete) => (
     <div>
       <label className="label" htmlFor={name}>{label}</label>
       <input id={name} name={name} type={type} className="input" value={form[name]} onChange={handleChange} autoComplete={autoComplete} aria-invalid={Boolean(errors[name])} />
-      {errors[name] && <p className="mt-1 text-xs text-red-700">{errors[name]}</p>}
+      {errors[name] && <p className="field-error">{errors[name]}</p>}
     </div>
   )
 
   return (
     <AuthCard title="Бүртгүүлэх" subtitle="Захиалга хийж, хүслийн жагсаалтаа хадгалаарай"
-      footer={<>Бүртгэлтэй юу? <Link to="/login" className="font-bold text-sage">Нэвтрэх</Link></>}>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+      footer={<>Бүртгэлтэй юу? <Link to="/login" className="font-semibold text-gold">Нэвтрэх</Link></>}>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
         {field('fullName', 'Нэр', 'text', 'name')}
         {field('email', 'Имэйл', 'email', 'email')}
         {field('password', 'Нууц үг', 'password', 'new-password')}
         {field('confirm', 'Нууц үг давтах', 'password', 'new-password')}
-        {errors.form && <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">{errors.form}</p>}
-        <button className="btn-primary w-full" disabled={loading}>{loading ? 'Бүртгэж байна...' : 'Бүртгүүлэх'}</button>
+        {errors.form && <p className="alert-error">{errors.form}</p>}
+        <button className="btn-primary mt-2 w-full py-4" disabled={loading}>{loading ? 'Бүртгэж байна...' : 'Бүртгүүлэх'}</button>
       </form>
     </AuthCard>
   )
