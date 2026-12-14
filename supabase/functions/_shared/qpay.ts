@@ -50,7 +50,11 @@ async function gateway(path: string, init: RequestInit = {}) {
     ...init,
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
   });
-  if (!res.ok) throw new Error(GATEWAY_ERRORS[res.status] ?? `Gateway алдаа: ${res.status}`);
+  if (!res.ok) {
+    // Оношлогоонд зориулж gateway-ийн хариуг лог-д бичнэ (түлхүүр бичигдэхгүй)
+    console.error(`Botxon ${init.method ?? "GET"} ${path} → ${res.status}: ${(await res.text()).slice(0, 300)}`);
+    throw new Error(GATEWAY_ERRORS[res.status] ?? `Gateway алдаа: ${res.status}`);
+  }
   return res.json();
 }
 
@@ -65,9 +69,14 @@ export async function createInvoice(orderId: number, amount: number, customerNam
       ...(customerName ? { customerName: customerName.slice(0, 100) } : {}),
     }),
   });
-  // QR-ийг qrText-ээс (дүн, нэхэмжлэлийн мэдээлэл агуулсан) өөрсдөө зурна — Botxon-ы зурагт найдахгүй
-  if (inv.qrText) inv.qrImage = await QRCode.toDataURL(inv.qrText, { width: 320, margin: 1 });
-  else if (inv.qrImage && !String(inv.qrImage).startsWith("data:")) inv.qrImage = `data:image/png;base64,${inv.qrImage}`;
+  // Баримт бичгийн дагуу: QPay-ийн бэлэн QR зургийг (qrImage) түрүүлж ашиглана,
+  // байхгүй үед л qrText-ээс өөрсдөө зурна.
+  if (inv.qrImage) {
+    if (!String(inv.qrImage).startsWith("data:")) inv.qrImage = `data:image/png;base64,${inv.qrImage}`;
+  } else if (inv.qrText) {
+    inv.qrImage = await QRCode.toDataURL(inv.qrText, { width: 320, margin: 2, errorCorrectionLevel: "M" });
+  }
+  console.log(`Нэхэмжлэх үүслээ: захиалга #${orderId}, дүн ${inv.amount}, id ${inv.id}, qrImage ${inv.qrImage ? "бий" : "байхгүй"}, banks ${(inv.urls ?? []).length}`);
   return inv;
 }
 

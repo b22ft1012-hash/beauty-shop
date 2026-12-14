@@ -7,7 +7,8 @@ import { ErrorState, Spinner } from '../components/ui'
 import CheckoutSteps from '../components/CheckoutSteps'
 
 // QPay QR төлбөрийн хуудас: /pay/:id
-// 1) create-invoice Edge Function (Botxon → QPay) нэхэмжлэх үүсгэж QR буцаана
+// 1) create-invoice Edge Function (Botxon → QPay) нэхэмжлэх үүсгэж QR буцаана.
+//    Нэг захиалгад нэг л нэхэмжлэх — хуудас дахин нээгдэхэд хадгалсан QR-ыг буцаана.
 // 2) Төлөгдмөгц QPay → qpay-callback webhook захиалгыг 'paid' болгоно → Realtime-аар энэ дэлгэц шууд шинэчлэгдэнэ
 // 3) Нөөц болгож 8 секунд тутамд check-payment дуудна (webhook алдагдсан үед)
 // orderId → create-invoice хүсэлт (модулийн түвшинд тул StrictMode-ийн дахин mount-д ч хадгалагдана)
@@ -36,6 +37,8 @@ export default function Payment() {
       if (order?.status === 'paid' || order?.status === 'shipped') return setPaid(true)
       return setError(data?.error || 'QR код үүсгэхэд алдаа гарлаа')
     }
+    // Сервер нэхэмжлэх аль хэдийн төлөгдсөнийг илрүүлсэн бол шууд амжилттай гэж харуулна
+    if (data?.paid) return setPaid(true)
     setInvoice(data)
   }, [orderId])
 
