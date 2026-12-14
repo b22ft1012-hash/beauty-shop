@@ -4,7 +4,7 @@ import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useToast } from '../../context/ToastContext'
 import { money } from '../../lib/format'
-import { EmptyState, ErrorState, Spinner } from '../../components/ui'
+import { AdminTitle, EmptyState, ErrorState, Spinner } from '../../components/ui'
 import ConfirmDialog from '../../components/ConfirmDialog'
 
 export default function AdminProducts() {
@@ -47,43 +47,42 @@ export default function AdminProducts() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Бүтээгдэхүүн ({products.length})</h1>
-        <Link to="/admin/products/new" className="btn-primary"><Plus size={17} /> Шинэ бүтээгдэхүүн</Link>
-      </div>
-      <input className="input mt-5 max-w-sm" placeholder="Нэр, брэндээр хайх..." value={search} onChange={(e) => setSearch(e.target.value)} />
+      <AdminTitle title="Бүтээгдэхүүн" text={`${products.length} бүтээгдэхүүн · нэмэх, засах, нуух, устгах`}>
+        <Link to="/admin/products/new" className="btn-primary"><Plus size={16} /> Шинэ бүтээгдэхүүн</Link>
+      </AdminTitle>
+      <input className="input mb-5 max-w-sm rounded-full" placeholder="Нэр, брэндээр хайх..." value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Бүтээгдэхүүн хайх" />
 
       {loading && <Spinner />}
-      {error && <div className="mt-6"><ErrorState onRetry={load} /></div>}
-      {!loading && !error && filtered.length === 0 && <div className="mt-6"><EmptyState title="Бүтээгдэхүүн олдсонгүй" /></div>}
+      {error && <ErrorState onRetry={load} />}
+      {!loading && !error && filtered.length === 0 && <EmptyState title="Бүтээгдэхүүн олдсонгүй" />}
 
       {!loading && filtered.length > 0 && (
-        <div className="mt-5 overflow-x-auto rounded-lg border border-line">
-          <table className="w-full min-w-[700px] text-sm">
-            <thead className="bg-cream text-left text-xs text-muted">
-              <tr><th className="p-3">Бүтээгдэхүүн</th><th>Ангилал</th><th>Үнэ</th><th>Нөөц</th><th>Төлөв</th><th className="p-3 text-right">Үйлдэл</th></tr>
+        <div className="card overflow-x-auto">
+          <table className="w-full min-w-[720px] text-sm">
+            <thead className="border-b border-line text-left text-xs text-muted">
+              <tr><th className="p-4">Бүтээгдэхүүн</th><th>Ангилал</th><th>Үнэ</th><th>Нөөц</th><th>Төлөв</th><th className="p-4 text-right">Үйлдэл</th></tr>
             </thead>
             <tbody>
               {filtered.map((p) => (
-                <tr key={p.id} className="border-t border-line">
-                  <td className="p-3">
+                <tr key={p.id} className="border-t border-line transition hover:bg-raised/50">
+                  <td className="p-4">
                     <div className="flex items-center gap-3">
-                      <img src={p.image_url} alt="" className="size-11 rounded object-cover" />
-                      <div><strong className="block">{p.name}</strong><span className="text-xs text-muted">{p.brand_name}</span></div>
+                      <img src={p.cutout_url || p.image_url} alt="" className={`size-12 rounded-2xl ${p.cutout_url ? "bg-raised object-contain p-1" : "object-cover"}`} />
+                      <div><strong className="block font-semibold">{p.name}</strong><span className="text-xs text-muted">{p.brand_name}</span></div>
                     </div>
                   </td>
-                  <td>{p.category_name}</td>
+                  <td className="text-ivory/80">{p.category_name}</td>
                   <td>{money(p.price)}</td>
-                  <td className={p.stock <= 5 ? 'font-bold text-amber-700' : ''}>{p.stock}</td>
+                  <td className={p.stock <= 5 ? 'font-semibold text-warn' : ''}>{p.stock}</td>
                   <td>
-                    <button onClick={() => toggleActive(p)} className={`rounded-full px-2.5 py-1 text-xs font-bold ${p.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-600'}`}>
+                    <button onClick={() => toggleActive(p)} className={`rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ${p.is_active ? 'bg-success/10 text-success ring-success/25' : 'bg-raised text-muted ring-line'}`}>
                       {p.is_active ? 'Нийтлэгдсэн' : 'Нуусан'}
                     </button>
                   </td>
-                  <td className="p-3">
+                  <td className="p-4">
                     <div className="flex justify-end gap-2">
-                      <Link to={`/admin/products/${p.id}/edit`} className="grid size-8 place-items-center rounded bg-cream hover:bg-sage-light" aria-label="Засах"><Pencil size={15} /></Link>
-                      <button onClick={() => setToDelete(p)} className="grid size-8 place-items-center rounded bg-red-50 text-red-700 hover:bg-red-100" aria-label="Устгах"><Trash2 size={15} /></button>
+                      <Link to={`/admin/products/${p.id}/edit`} className="grid size-9 place-items-center rounded-full border border-line transition hover:border-gold hover:text-gold" aria-label="Засах"><Pencil size={15} /></Link>
+                      <button onClick={() => setToDelete(p)} className="grid size-9 place-items-center rounded-full border border-danger/30 text-danger transition hover:bg-danger/10" aria-label="Устгах"><Trash2 size={15} /></button>
                     </div>
                   </td>
                 </tr>

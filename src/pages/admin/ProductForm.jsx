@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, ImagePlus } from 'lucide-react'
+import { ArrowLeft, Box, ImagePlus, X } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useToast } from '../../context/ToastContext'
 import { Spinner } from '../../components/ui'
+import { toneFor } from '../../lib/theme'
 
 const MAX_SIZE = 2 * 1024 * 1024 // 2MB
 const ALLOWED = ['image/jpeg', 'image/png', 'image/webp']
+const CUTOUT_ALLOWED = ['image/png', 'image/webp'] // тунгалаг дэвсгэр хадгалдаг формат
 const empty = { name: '', subtitle: '', description: '', category_id: '', brand_id: '', price: '', old_price: '', stock: '', tag: '', is_active: true }
 
 // Нэг форм: шинээр нэмэх (/admin/products/new) болон засах (/admin/products/:id/edit)
@@ -22,6 +24,10 @@ export default function ProductForm() {
   const [imageUrl, setImageUrl] = useState('')
   const [file, setFile] = useState(null)
   const [preview, setPreview] = useState('')
+  // 3D (дэвсгэргүй) зураг — заавал биш
+  const [cutoutUrl, setCutoutUrl] = useState('')
+  const [cutoutFile, setCutoutFile] = useState(null)
+  const [cutoutPreview, setCutoutPreview] = useState('')
   const [errors, setErrors] = useState({})
   const [loading, setLoading] = useState(isEdit)
   const [saving, setSaving] = useState(false)
@@ -43,6 +49,7 @@ export default function ProductForm() {
           stock: String(data.stock), tag: data.tag || '', is_active: data.is_active,
         })
         setImageUrl(data.image_url || '')
+        setCutoutUrl(data.cutout_url || '')
       }
       setLoading(false)
     })
@@ -55,6 +62,36 @@ export default function ProductForm() {
     Promise.resolve().then(() => setPreview(url))
     return () => URL.revokeObjectURL(url)
   }, [file])
+
+  useEffect(() => {
+    if (!cutoutFile) return
+    const url = URL.createObjectURL(cutoutFile)
+    Promise.resolve().then(() => setCutoutPreview(url))
+    return () => URL.revokeObjectURL(url)
+  }, [cutoutFile])
+
+  function handleCutout(e) {
+    const selected = e.target.files[0]
+    if (!selected) return
+    if (!CUTOUT_ALLOWED.includes(selected.type)) return setErrors({ ...errors, cutout: 'Дэвсгэргүй зураг PNG эсвэл WEBP байна' })
+    if (selected.size > MAX_SIZE) return setErrors({ ...errors, cutout: 'Зургийн хэмжээ 2MB-аас бага байх ёстой' })
+    setErrors({ ...errors, cutout: undefined })
+    setCutoutFile(selected)
+  }
+
+  function removeCutout() {
+    setCutoutFile(null)
+    setCutoutPreview('')
+    setCutoutUrl('')
+  }
+
+  // Storage руу зураг оруулж нийтийн URL буцаана
+  async function upload(f) {
+    const path = `products/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${f.name.split('.').pop()}`
+    const { error } = await supabase.storage.from('product-images').upload(path, f)
+    if (error) throw error
+    return supabase.storage.from('product-images').getPublicUrl(path).data.publicUrl
+  }
 
   function handleChange(e) {
     const { name, value, type, checked } = e.target
@@ -89,11 +126,13 @@ export default function ProductForm() {
 
     // 1. Шинэ зураг сонгосон бол Storage руу оруулна
     let finalUrl = imageUrl
-    if (file) {
-      const path = `products/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${file.name.split('.').pop()}`
-      const { error } = await supabase.storage.from('product-images').upload(path, file)
-      if (error) { setSaving(false); return toast.error('Зураг оруулахад алдаа гарлаа: ' + error.message) }
-      finalUrl = supabase.storage.from('product-images').getPublicUrl(path).data.publicUrl
+    let finalCutout = cutoutUrl
+    try {
+      if (file) finalUrl = await upload(file)
+      if (cutoutFile) finalCutout = await upload(cutoutFile)
+    } catch (uploadError) {
+      setSaving(false)
+      return toast.error('Зураг оруулахад алдаа гарлаа: ' + uploadError.message)
     }
 
     // 2. Өгөгдөл бэлтгэх
@@ -109,6 +148,7 @@ export default function ProductForm() {
       tag: form.tag.trim() || null,
       is_active: form.is_active,
       image_url: finalUrl,
+      cutout_url: finalCutout || null,
     }
 
     // 3. Хадгалах (RLS: зөвхөн админ бичих эрхтэй)
@@ -121,17 +161,17 @@ export default function ProductForm() {
     navigate('/admin/products')
   }
 
-  if (loading) return <Spinner />
+  if (loading) return <div className="text-white"><Spinner /></div>
 
-  const err = (name) => errors[name] && <p className="mt-1 text-xs text-red-700">{errors[name]}</p>
+  const err = (name) => errors[name] && <p className="field-error">{errors[name]}</p>
 
   return (
     <div>
-      <Link to="/admin/products" className="mb-4 inline-flex items-center gap-2 text-xs font-bold text-sage"><ArrowLeft size={15} /> Буцах</Link>
-      <h1 className="text-2xl font-bold">{isEdit ? 'Бүтээгдэхүүн засах' : 'Шинэ бүтээгдэхүүн'}</h1>
+      <Link to="/admin/products" className="mb-5 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-white/85 transition hover:text-white"><ArrowLeft size={15} strokeWidth={2.5} /> Буцах</Link>
+      <h1 className="display text-5xl text-white md:text-6xl">{isEdit ? 'Бүтээгдэхүүн засах' : 'Шинэ бүтээгдэхүүн'}</h1>
 
-      <form onSubmit={handleSubmit} noValidate className="mt-6 grid gap-6 lg:grid-cols-[1fr_280px]">
-        <div className="card grid gap-4 p-6 sm:grid-cols-2">
+      <form onSubmit={handleSubmit} noValidate className="mt-7 grid gap-6 lg:grid-cols-[1fr_300px]">
+        <div className="card grid content-start gap-5 self-start p-7 sm:grid-cols-2">
           <div className="sm:col-span-2"><label className="label" htmlFor="name">Нэр *</label><input id="name" name="name" className="input" value={form.name} onChange={handleChange} />{err('name')}</div>
           <div className="sm:col-span-2"><label className="label" htmlFor="subtitle">Товч тайлбар</label><input id="subtitle" name="subtitle" className="input" value={form.subtitle} onChange={handleChange} /></div>
           <div className="sm:col-span-2"><label className="label" htmlFor="description">Дэлгэрэнгүй тайлбар</label><textarea id="description" name="description" rows={4} className="input" value={form.description} onChange={handleChange} /></div>
@@ -153,16 +193,16 @@ export default function ProductForm() {
           <div><label className="label" htmlFor="old_price">Хуучин үнэ (₮)</label><input id="old_price" name="old_price" type="number" min="1" className="input" value={form.old_price} onChange={handleChange} />{err('old_price')}</div>
           <div><label className="label" htmlFor="stock">Нөөц *</label><input id="stock" name="stock" type="number" min="0" className="input" value={form.stock} onChange={handleChange} />{err('stock')}</div>
           <div><label className="label" htmlFor="tag">Шошго</label><input id="tag" name="tag" className="input" placeholder="NEW, -20%" value={form.tag} onChange={handleChange} /></div>
-          <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="is_active" checked={form.is_active} onChange={handleChange} className="size-4 accent-sage" /> Дэлгүүрт нийтлэх</label>
+          <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="is_active" checked={form.is_active} onChange={handleChange} className="size-4 accent-[#151413]" /> Дэлгүүрт нийтлэх</label>
         </div>
 
         <div className="flex flex-col gap-4">
-          <div className="card p-4">
+          <div className="card p-5">
             <p className="label">Зураг *</p>
-            <div className="aspect-square overflow-hidden rounded bg-cream">
+            <div className="aspect-square overflow-hidden rounded-2xl border-2 border-dashed border-line bg-raised">
               {(preview || imageUrl)
                 ? <img src={preview || imageUrl} alt="Урьдчилан харах" className="size-full object-cover" />
-                : <div className="grid size-full place-items-center text-muted"><ImagePlus size={34} /></div>}
+                : <div className="grid size-full place-items-center text-muted"><ImagePlus size={34} strokeWidth={1.3} /></div>}
             </div>
             <label className="btn-outline mt-3 w-full cursor-pointer">
               <ImagePlus size={16} /> Зураг сонгох
@@ -170,6 +210,21 @@ export default function ProductForm() {
             </label>
             <p className="mt-2 text-xs text-muted">JPG, PNG, WEBP · 2MB хүртэл</p>
             {err('image')}
+          </div>
+          <div className="card p-5">
+            <p className="label">3D зураг (дэвсгэргүй)</p>
+            <div className="relative aspect-square overflow-hidden rounded-2xl" style={{ backgroundColor: toneFor(Number(form.category_id)).panel }}>
+              {(cutoutPreview || cutoutUrl)
+                ? <img src={cutoutPreview || cutoutUrl} alt="3D зураг" className="cutout absolute inset-[10%] !size-[80%]" />
+                : <div className="grid size-full place-items-center text-white"><Box size={34} strokeWidth={1.5} /></div>}
+              {(cutoutPreview || cutoutUrl) && <button type="button" onClick={removeCutout} aria-label="3D зураг хасах" className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-white"><X size={15} /></button>}
+            </div>
+            <label className="btn-outline mt-3 w-full cursor-pointer">
+              <Box size={16} /> PNG сонгох
+              <input type="file" accept={CUTOUT_ALLOWED.join(',')} onChange={handleCutout} hidden />
+            </label>
+            <p className="mt-2 text-xs text-muted">Заавал биш · тунгалаг дэвсгэртэй PNG/WEBP · 2MB. Нүүр хуудасны 3D carousel, картанд харагдана.</p>
+            {err('cutout')}
           </div>
           <button className="btn-primary w-full py-4" disabled={saving}>{saving ? 'Хадгалж байна...' : 'Хадгалах'}</button>
         </div>
