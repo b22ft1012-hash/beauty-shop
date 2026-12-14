@@ -3,7 +3,7 @@
 React + Supabase дээр бүтээсэн full-stack онлайн дэлгүүр. Хэрэглэгч бүтээгдэхүүн хайж, сагсаар захиалаад **QPay QR**-аар төлөхөд webhook-оор захиалга автоматаар «Төлөгдсөн» болно.
 SWE334 Интернет програмчлал хичээлийн бие даалтын төсөл.
 
-🔗 **Ажиллаж буй сайт:** https://ТАНЫ-ДОМЭЙН · **GitHub:** https://github.com/b22ft1012-hash/beauty-shop
+🔗 **Ажиллаж буй сайт:** https://bloombeauty.business · **GitHub:** https://github.com/b22ft1012-hash/beauty-shop
 
 ## Шийдэж буй асуудал
 Монголд гоо сайхны бүтээгдэхүүнийг ихэвчлэн сошиал хуудсаар зардаг: үнэ, нөөц, жинхэнэ эсэх тодорхойгүй, төлбөрөө гараар шилжүүлж, захиалгын явцаа хянах боломжгүй. Bloom Beauty-д хэрэглэгч брэнд, ангилал, үнээр хайж харьцуулан, QPay-ээр шууд төлж, захиалгаа хянана. Дэлгүүр эрхлэгч бүтээгдэхүүн, захиалга, хэрэглэгч, төлбөрөө нэг самбараас удирдана. Дэлгэрэнгүй: [docs/requirements.md](./docs/requirements.md)
@@ -116,7 +116,7 @@ Supabase SQL Editor дээр дарааллаар нь: `supabase/schema.sql` �
 2. **Botxon dashboard → Webhook URL:** `https://<project-ref>.supabase.co/functions/v1/qpay-callback`
 3. **Vercel:** [vercel.com](https://vercel.com) → *Add New Project* → GitHub repo-г сонгоно → Framework: *Vite* → *Environment Variables*-д `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` → *Deploy*. `vercel.json` нь SPA route-уудыг `index.html` руу чиглүүлнэ.
 4. **Домэйн:** Vercel → *Settings → Domains* → домэйнээ нэмж, бүртгэгч дээрээ Vercel-ийн заасан DNS бичлэгийг (`A 76.76.21.21` эсвэл `CNAME cname.vercel-dns.com`) тохируулна. HTTPS сертификат автоматаар үүснэ.
-5. **Supabase → Authentication → URL Configuration:** *Site URL* = `https://ТАНЫ-ДОМЭЙН`, *Redirect URLs*-д `https://ТАНЫ-ДОМЭЙН/**` нэмнэ (нууц үг сэргээх холбоос зөв ажиллахын тулд).
+5. **Supabase → Authentication → URL Configuration:** *Site URL* = `https://bloombeauty.business`, *Redirect URLs*-д `https://ТАНЫ-ДОМЭЙН/**` нэмнэ (нууц үг сэргээх холбоос зөв ажиллахын тулд).
 
 ## Төлбөр турших заавар
 1. Сайтад **туршилтын хэрэглэгчээр** нэвтэрнэ (доор).

@@ -12,11 +12,14 @@ Deno.serve(async (req) => {
   // Гарын үсгийг raw body дээр, JSON.parse-аас ӨМНӨ шалгана
   const raw = await req.text();
   if (!(await verifySignature(raw, req.headers.get("x-botxon-signature")))) {
+    // BOTXON_WEBHOOK_SECRET буруу/тохируулаагүй эсвэл хуурамч хүсэлт
+    console.warn("Webhook: гарын үсэг таарсангүй — BOTXON_WEBHOOK_SECRET-ээ шалгана уу");
     return new Response("bad signature", { status: 401 });
   }
 
   try {
     const evt = JSON.parse(raw);
+    console.log(`Webhook ирлээ: ${evt.event}, захиалга #${evt.orderRef}, дүн ${evt.amount}`);
     if (evt.event === "invoice.paid") {
       // Гарын үсэг зөв ч дүнг захиалгын дүнтэй тулгана (markPaid дотор) — дутуу төлбөрөөс сэргийлнэ
       await markPaid(Number(evt.orderRef), evt.amount, evt.paymentId, evt.paidAt);
